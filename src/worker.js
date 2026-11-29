@@ -20,6 +20,10 @@ const ANTRIAN_MAKS = 200;
 const LAPORAN_MAKS = 300;
 const FOTO_MAKS = 3;
 const FOTO_BYTE_MAKS = 220 * 1024;
+const SKOR_MAKS = 300000;    // skor Tangkap Untung tertinggi yang masuk akal (Rp)
+const PAPAN_MAKS = 10;       // jumlah nama di papan skor mingguan
+const STAT_HARI = 21;        // hari statistik yang ditampilkan di admin
+const JEJAK = ["kartu", "main", "hitung", "bagi"]; // jejak yang boleh dikirim browser
 // Link toko online hanya boleh ke situs ini (dan subdomainnya)
 const DOMAIN_TOKO = ["shopee.co.id", "shp.ee", "tokopedia.com", "tokopedia.link", "tiktok.com", "lynk.id", "instagram.com", "facebook.com", "fb.com", "lazada.co.id", "blibli.com", "bukalapak.com"];
 // Kata yang disensor (huruf kecil). Tambah sendiri bila perlu.
@@ -73,6 +77,8 @@ function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;
 // Tanggal & minggu menurut WIB (UTC+7)
 function hariIni(ms = Date.now()) { return new Date(ms + 7 * 3600e3).toISOString().slice(0, 10); }
 function kemarin(ms = Date.now()) { return hariIni(ms - 86400e3); }
+// Minggu dimulai Senin (WIB), ditulis sebagai tanggal Senin
+function mingguIni(ms = Date.now()) { const d = new Date(ms + 7 * 3600e3); const hari = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - hari * 86400e3).toISOString().slice(0, 10); }
 function json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }); }
 function samaAman(a, b) { a = String(a || ""); b = String(b || ""); if (!a || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 function fotoDariDataURL(d) {
@@ -90,7 +96,8 @@ export class Sekolah extends DurableObject {
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     this.batas = new Map();
     this.ctx.blockConcurrencyWhile(async () => {
-      const d = await this.ctx.storage.get(["total", "dinding", "lapak", "antrian", "laporan"]);
+      const d = await this.ctx.storage.get(["total", "dinding", "lapak", "antrian", "laporan", "bata"]);
+      this.bata = d.get("bata") || 0;
       this.total = d.get("total") || 0;
       this.dinding = d.get("dinding") || [];
       this.lapak = d.get("lapak") || [];
@@ -123,13 +130,25 @@ export class Sekolah extends DurableObject {
   }
 
   terdaftar() { return this.ctx.getWebSockets().filter(ws => { const a = ws.deserializeAttachment(); return a && a.masuk; }); }
+  // Murid + tamu yang sedang melihat (tamu hanya menerima kabar, tidak bisa beraksi)
+  penonton() { return this.ctx.getWebSockets().filter(ws => { const a = ws.deserializeAttachment(); return a && (a.masuk || a.tamu); }); }
+  async catat(jenis) {
+    const k = "stat:" + hariIni(); const st = (await this.ctx.storage.get(k)) || {};
+    st[jenis] = (st[jenis] || 0) + 1; await this.ctx.storage.put(k, st);
+  }
+  async papanSkor() { const minggu = mingguIni(); const top = (await this.ctx.storage.get("skor:" + minggu)) || []; return { minggu, top: top.map(x => ({ nama: x.nama, skor: x.skor })) }; }
+  async duniaPublik() {
+    return { dinding: { total: Math.min(this.total, DINDING_MAKS), terbaru: this.dinding.slice(-30).reverse() }, lapak: this.lapakPublik(), vote: { minggu: VOTE_PUTARAN, hasil: await this.hasilVote(VOTE_PUTARAN) }, papan: await this.papanSkor(), bata: this.bata };
+  }
   kirim(ws, pesan) { try { ws.send(JSON.stringify(pesan)); } catch (e) {} }
   kirimKe(uid, pesan) { for (const ws of this.terdaftar()) { const a = ws.deserializeAttachment(); if (a.uid === uid) this.kirim(ws, pesan); } }
-  siarkan(pesan, kecuali) { const teks = JSON.stringify(pesan); for (const ws of this.terdaftar()) if (ws !== kecuali) { try { ws.send(teks); } catch (e) {} } }
+  siarkan(pesan, kecuali) { const teks = JSON.stringify(pesan); for (const ws of this.penonton()) if (ws !== kecuali) { try { ws.send(teks); } catch (e) {} } }
   dataPublik(a) { return { id: a.id, nama: a.nama, jualan: a.jualan, look: a.look, x: a.x, y: a.y, beruntun: a.beruntun || 0 }; }
   lapakDari(uid) { return this.lapak.find(l => l.uid === uid) || null; }
-  ringkasLapak(l) { return { usaha: l.usaha, kategori: l.kategori, slug: l.slug, perintis: !!l.perintis, deskripsi: (l.deskripsi || "").slice(0, 90), foto: (l.produk || []).map(p => p.foto).filter(Boolean)[0] || null, wa: l.izinWA && l.wa ? true : false, link: !!l.link }; }
-  nilaiLengkap(l) { return (l.pin ? 1000 : 0) + (l.produk || []).filter(p => p.foto).length * 10 + (l.deskripsi ? 5 : 0) + ((l.izinWA && l.wa) || l.link ? 5 : 0); }
+  terisi(l) { return !!(l.deskripsi || (l.produk || []).length); }
+  ringkasLapak(l) { return { usaha: l.usaha, kategori: l.kategori, slug: l.slug, perintis: !!l.perintis, kosong: !this.terisi(l), deskripsi: (l.deskripsi || "").slice(0, 90), foto: (l.produk || []).map(p => p.foto).filter(Boolean)[0] || null, wa: l.izinWA && l.wa ? true : false, link: !!l.link }; }
+  // Lapak yang sudah terisi selalu di depan; lapak kosong hanya mengisi sisa tempat (berlabel "segera buka")
+  nilaiLengkap(l) { return (this.terisi(l) ? 10000 : 0) + (l.pin ? 1000 : 0) + (l.produk || []).filter(p => p.foto).length * 10 + (l.deskripsi ? 5 : 0) + ((l.izinWA && l.wa) || l.link ? 5 : 0); }
   lapakPublik() {
     const urut = this.lapak.map((l, i) => ({ l, i })).sort((a, b) => (this.nilaiLengkap(b.l) - this.nilaiLengkap(a.l)) || (a.i - b.i));
     return { pilihan: urut.slice(0, LAPAK_PILIHAN).map(x => this.ringkasLapak(x.l)), semua: this.lapak.map(l => this.ringkasLapak(l)), syarat: SYARAT_UNDANGAN };
@@ -178,6 +197,19 @@ export class Sekolah extends DurableObject {
     const a = ws.deserializeAttachment() || {};
     const kini = Date.now();
 
+    if (m.t === "tamu") {
+      if (a.masuk || a.tamu || !a.id) return;
+      a.tamu = true; ws.serializeAttachment(a);
+      if (!a.dihitung) { a.dihitung = true; ws.serializeAttachment(a); await this.catat("kunjungan"); await this.catat("tamu"); }
+      const semua = this.terdaftar();
+      this.kirim(ws, { t: "tamu", online: semua.length, total: this.total, murid: semua.map(s => this.dataPublik(s.deserializeAttachment())), dunia: await this.duniaPublik() });
+      return;
+    }
+    if (m.t === "jejak") {
+      const j = String(m.j || ""); if (!JEJAK.includes(j)) return;
+      a.jejak = a.jejak || []; if (a.jejak.includes(j)) return;
+      a.jejak.push(j); ws.serializeAttachment(a); await this.catat(j); return;
+    }
     if (m.t === "masuk") {
       if (a.masuk || !a.id) return;
       const uid = String(m.uid || "").replace(/[^a-z0-9]/g, "").slice(0, 32);
@@ -207,6 +239,7 @@ export class Sekolah extends DurableObject {
           }
         }
         await this.pastikanKode(uid, p);
+        await this.catat("daftar"); if (a.tamu) await this.catat("daftarDariTamu");
         if (p.no <= DINDING_MAKS) this.dinding.push({ no: p.no, nama });
         await this.ctx.storage.put({ ["u:" + uid]: p, total: this.total, dinding: this.dinding });
       } else {
@@ -218,15 +251,15 @@ export class Sekolah extends DurableObject {
         if (ubah) await this.ctx.storage.put("u:" + uid, p);
       }
       const st = this.statusSaya(uid, p);
-      Object.assign(a, { masuk: true, uid, nama: p.nama, jualan: p.jualan, look: p.look, x: pos.x, y: pos.y, beruntun: st.absen.beruntun, tGerak: 0, tObrol: 0, tAksi: 0 });
+      if (!a.dihitung) { a.dihitung = true; await this.catat("kunjungan"); }
+      Object.assign(a, { masuk: true, tamu: false, uid, nama: p.nama, jualan: p.jualan, look: p.look, x: pos.x, y: pos.y, beruntun: st.absen.beruntun, tGerak: 0, tObrol: 0, tAksi: 0 });
       ws.serializeAttachment(a);
       const semua = this.terdaftar();
-      const minggu = VOTE_PUTARAN;
       this.kirim(ws, {
         t: "selamat", id: a.id, nama: p.nama, online: semua.length, total: this.total,
         murid: semua.map(s => this.dataPublik(s.deserializeAttachment())),
         saya: st,
-        dunia: { dinding: { total: Math.min(this.total, DINDING_MAKS), terbaru: this.dinding.slice(-30).reverse() }, lapak: this.lapakPublik(), vote: { minggu, hasil: await this.hasilVote(minggu) } }
+        dunia: await this.duniaPublik()
       });
       this.siarkan({ t: "masuk", p: this.dataPublik(a) }, ws);
       this.siarkan({ t: "jumlah", online: semua.length, total: this.total });
@@ -256,6 +289,26 @@ export class Sekolah extends DurableObject {
     a.tAksi = kini; ws.serializeAttachment(a);
     const kunci = "u:" + a.uid;
 
+    if (m.t === "skor") {
+      const n = Math.round(Number(m.n)); const durasi = Number(m.durasi);
+      if (!Number.isFinite(n) || n < 0 || n > SKOR_MAKS || !(durasi >= 25 && durasi <= 45)) return;
+      if (kini - (a.tSkor || 0) < 25000) return this.kirim(ws, { t: "galat", teks: "Skor bisa disimpan lagi setelah main satu ronde." });
+      a.tSkor = kini; ws.serializeAttachment(a);
+      await this.catat("skor");
+      const minggu = mingguIni(), k = "skor:" + minggu;
+      let top = (await this.ctx.storage.get(k)) || [];
+      const ada = top.find(x => x.uid === a.uid);
+      let berubah = false;
+      if (ada) { if (n > ada.skor) { ada.skor = n; ada.nama = a.nama; berubah = true; } }
+      else if (top.length < PAPAN_MAKS || n > top[top.length - 1].skor) { top.push({ uid: a.uid, nama: a.nama, skor: n }); berubah = true; }
+      top.sort((x, y) => y.skor - x.skor); top = top.slice(0, PAPAN_MAKS);
+      if (berubah) await this.ctx.storage.put(k, top);
+      const peringkat = top.findIndex(x => x.uid === a.uid) + 1;
+      const papan = { minggu, top: top.map(x => ({ nama: x.nama, skor: x.skor, saya: x.uid === a.uid })) };
+      this.kirim(ws, { t: "skor", n, peringkat, papan });
+      if (berubah) this.siarkan({ t: "papan", papan: { minggu, top: top.map(x => ({ nama: x.nama, skor: x.skor })) } }, ws);
+      return;
+    }
     if (m.t === "ubah") {
       const p = await this.ctx.storage.get(kunci); if (!p) return;
       const nama = bersihkan(m.nama, 16) || p.nama;
@@ -404,7 +457,8 @@ export class Sekolah extends DurableObject {
     if (!samaAman(kunci, kunciAdmin)) return json({ galat: "Kunci admin salah." }, 401);
     if (url.pathname === "/admin/api/data" && request.method === "GET") {
       const lihat = {}; for (const l of this.lapak) lihat[l.slug] = (await this.ctx.storage.get("lihat:" + l.slug)) || 0;
-      return json({ total: this.total, online: this.terdaftar().length, antrian: this.antrian, lapak: this.lapak.map(l => ({ ...l, dilihat: lihat[l.slug] })), laporan: this.laporan, minggu: VOTE_PUTARAN, vote: await this.hasilVote(VOTE_PUTARAN), pilihan: this.lapakPublik().pilihan.map(x => x.slug), syarat: SYARAT_UNDANGAN });
+      const stat = []; for (let i = 0; i < STAT_HARI; i++) { const h = hariIni(Date.now() - i * 86400e3); stat.push({ hari: h, ...((await this.ctx.storage.get("stat:" + h)) || {}) }); }
+      return json({ stat, bata: this.bata, papan: (await this.ctx.storage.get("skor:" + mingguIni())) || [], tamu: this.penonton().length - this.terdaftar().length, total: this.total, online: this.terdaftar().length, antrian: this.antrian, lapak: this.lapak.map(l => ({ ...l, dilihat: lihat[l.slug] })), laporan: this.laporan, minggu: VOTE_PUTARAN, vote: await this.hasilVote(VOTE_PUTARAN), pilihan: this.lapakPublik().pilihan.map(x => x.slug), syarat: SYARAT_UNDANGAN });
     }
     if (url.pathname === "/admin/api/aksi" && request.method === "POST") {
       let b; try { b = await request.json(); } catch (e) { return json({ galat: "Data tidak valid." }, 400); }
@@ -431,6 +485,11 @@ export class Sekolah extends DurableObject {
         const l = this.lapakDari(uid); if (!l) return json({ galat: "Lapak tidak ada." }, 404);
         if (!l.pin && this.lapak.filter(x => x.pin).length >= LAPAK_PILIHAN) return json({ galat: "Maksimal " + LAPAK_PILIHAN + " lapak pilihan. Lepas salah satu dulu." }, 400);
         l.pin = !l.pin;
+      } else if (aksi === "bata") {
+        const n = Math.round(Number(b.angka)); if (!Number.isFinite(n) || n < 0 || n > 1000000) return json({ galat: "Isi angka bata 0 atau lebih." }, 400);
+        this.bata = n; await this.ctx.storage.put("bata", n);
+        this.siarkan({ t: "bata", n });
+        return json({ ok: true });
       } else if (aksi === "laporanSelesai") {
         this.laporan = this.laporan.filter(x => x.id !== b.id);
         await this.ctx.storage.put("laporan", this.laporan);
@@ -438,7 +497,7 @@ export class Sekolah extends DurableObject {
       } else if (aksi === "resetSemua") {
         if (b.konfirmasi !== "HAPUS SEMUA") return json({ galat: "Ketik HAPUS SEMUA untuk konfirmasi." }, 400);
         await this.ctx.storage.deleteAll();
-        this.total = 0; this.dinding = []; this.lapak = []; this.antrian = []; this.laporan = [];
+        this.total = 0; this.dinding = []; this.lapak = []; this.antrian = []; this.laporan = []; this.bata = 0;
         for (const ws of this.ctx.getWebSockets()) { this.kirim(ws, { t: "reset" }); try { ws.close(4000, "reset"); } catch (e) {} }
         return json({ ok: true, reset: true });
       } else if (aksi === "hapus") {
@@ -484,9 +543,11 @@ h1{font-size:28px;line-height:1.15;margin:14px 0 6px}.kat{display:inline-block;b
 .info{font-size:13.5px;color:#5A6487;line-height:1.5;margin:16px 0 0}.ajak{background:#14204F;color:#fff;border-radius:18px;padding:18px;margin:22px 0 0}
 .ajak b{color:#F5C518}.ajak p{margin:6px 0 4px;font-size:14.5px;line-height:1.5}
 details{margin-top:18px;font-size:14px}summary{cursor:pointer;font-weight:700;color:#5A6487}select,textarea{width:100%;font:inherit;font-size:16px;border:2px solid #D6DAEA;border-radius:12px;padding:10px;margin-top:8px;background:#fff}
-.lapor{background:#fff;color:#B3261E;border:2px solid #B3261E}`;
+.lapor{background:#fff;color:#B3261E;border:2px solid #B3261E}
+.segera{background:#fff;border:2px dashed #C99E0A;border-radius:16px;padding:16px;margin:0 0 14px}.segera b{color:#14204F;font-size:17px}.segera p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:#5A6487}`;
 function halamanLapakHTML(l, origin, kodePemilik) {
   const fotoUtama = (l.produk || []).map(p => p.foto).find(Boolean);
+  const kosong = !(l.deskripsi || (l.produk || []).length);
   const judul = l.usaha + " · Lapak murid Sekolah UMKM Kreova";
   const teksWA = "Halo " + l.usaha + ", saya lihat lapak kakak di Sekolah UMKM Kreova. Mau tanya-tanya produknya.";
   const ajak = origin + "/" + (kodePemilik ? "?ajak=" + encodeURIComponent(kodePemilik) : "");
@@ -496,8 +557,8 @@ function halamanLapakHTML(l, origin, kodePemilik) {
 <meta property="og:title" content="${esc(judul)}"><meta property="og:description" content="${esc(l.deskripsi || "")}"><meta property="og:type" content="website">${fotoUtama ? `<meta property="og:image" content="${esc(origin)}/foto/${esc(fotoUtama)}.jpg">` : ""}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"><style>${GAYA_HALAMAN}</style></head><body><main>
 <div class="atas"><a class="sekolah" href="${esc(ajak)}"><img src="/lambang.svg" alt="">LAPAK MURID · SEKOLAH UMKM KREOVA</a>
-<h1>${esc(l.usaha)}</h1><span class="kat">${esc(l.kategori)}</span>${l.perintis ? '<span class="lenc">★ Lapak Perintis</span>' : ""}</div>
-<div class="isi"><p class="desk">${esc(l.deskripsi || "")}</p>${produk ? '<div class="produk">' + produk + "</div>" : ""}
+<h1>${esc(l.usaha)}</h1><span class="kat">${esc(l.kategori)}</span>${l.perintis ? '<span class="lenc">★ Lapak Perintis</span>' : ""}${kosong ? ' <span class="lenc">Segera buka</span>' : ""}</div>
+<div class="isi">${kosong ? `<div class="segera"><b>Lapak ini segera buka</b><p>Pemiliknya sedang menyiapkan foto produk, harga, dan cara pesan. ${l.ig ? "Sambil menunggu, follow Instagram-nya dulu." : "Coba cek lagi dalam beberapa hari."}</p></div>` : ""}<p class="desk">${esc(l.deskripsi || "")}</p>${produk ? '<div class="produk">' + produk + "</div>" : ""}
 ${l.izinWA && l.wa ? `<a class="tombol wa" href="https://wa.me/${esc(l.wa)}?text=${encodeURIComponent(teksWA)}" target="_blank" rel="noopener">Pesan via WhatsApp</a>` : ""}
 ${l.link ? `<a class="tombol toko" href="${esc(l.link)}" target="_blank" rel="noopener nofollow">Lihat toko online</a>` : ""}
 ${l.ig ? `<a class="tombol kuning" href="https://www.instagram.com/${esc(l.ig)}/" target="_blank" rel="noopener nofollow">Instagram @${esc(l.ig)}</a>` : ""}
