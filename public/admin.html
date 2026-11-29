@@ -37,6 +37,9 @@
   </form>
   <section id="isi" hidden>
     <div class="angka" id="angka"></div>
+    <h2>Corong harian (WIB)</h2><p class="kosong">Kunjungan = pembukaan situs (tamu + murid). Tamu = pengunjung belum daftar. Kartu = kartu daftar dibuka. Daftar = murid baru. Main = game Tangkap Untung dibuka. Skor = skor disimpan. Hitung = kalkulator dipakai. Bagi = tombol Tantang teman.</p><div id="stat" style="overflow-x:auto"></div>
+    <h2>Bata Gedung Kelas 02</h2><p class="kosong">Isi dengan jumlah kiriman (shares) asli dari Insights Instagram. Angka ini tampil di peta dan panel Kelas 02.</p><p><input id="in-bata" inputmode="numeric" style="width:120px"> <button class="netral" id="simpan-bata">Simpan bata</button> <span id="info-bata"></span></p>
+    <h2>Papan skor Tangkap Untung minggu ini</h2><div id="papan"></div>
     <h2>Laporan dari pengunjung</h2><div id="laporan"></div>
     <h2>Lapak menunggu persetujuan</h2><div id="antrian"></div>
     <h2>Lapak tampil di Pasar Sekolah</h2><p class="kosong">3 lapak dipajang di depan peta. Tandai "Pilihan" untuk memilihnya sendiri (maks. 3); sisanya dipilih otomatis dari yang paling lengkap (foto, deskripsi, cara pesan).</p><div id="lapak"></div>
@@ -68,7 +71,12 @@ function isiLapak(x) {
 }
 function tampil(d) {
   document.getElementById('isi').hidden = false; document.getElementById('masuk').hidden = true;
-  document.getElementById('angka').innerHTML = '<div>' + d.total + ' murid terdaftar</div><div>' + d.online + ' online</div><div>' + d.lapak.length + ' lapak tampil</div>'
+  var kol = ['kunjungan', 'tamu', 'kartu', 'daftar', 'daftarDariTamu', 'main', 'skor', 'hitung', 'bagi'];
+  document.getElementById('stat').innerHTML = '<table style="border-collapse:collapse;font-size:14px"><tr><th style="text-align:left;padding:4px 8px">Tanggal</th>' + kol.map(function (k) { return '<th style="padding:4px 8px">' + esc(k === 'daftarDariTamu' ? 'daftar (dari tamu)' : k) + '</th>'; }).join('') + '</tr>'
+    + (d.stat || []).map(function (r) { return '<tr><td style="padding:4px 8px">' + esc(r.hari) + '</td>' + kol.map(function (k) { return '<td style="padding:4px 8px;text-align:center">' + (r[k] || 0) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  document.getElementById('in-bata').value = d.bata || 0;
+  document.getElementById('papan').innerHTML = (d.papan && d.papan.length) ? '<ol>' + d.papan.map(function (x) { return '<li>' + esc(x.nama) + ': Rp' + Number(x.skor).toLocaleString('id-ID') + '</li>'; }).join('') + '</ol>' : '<p class="kosong">Belum ada skor minggu ini.</p>';
+  document.getElementById('angka').innerHTML = '<div>' + d.total + ' murid terdaftar</div><div>' + d.online + ' murid online · ' + (d.tamu || 0) + ' tamu</div><div>' + d.lapak.length + ' lapak tampil</div>'
     + '<div>Vote ' + esc(d.minggu) + '</div>' + d.vote.map(function (v, i) { return '<div>' + (i + 1) + '. ' + PILIHAN[i] + ': ' + v + '</div>'; }).join('');
   document.getElementById('laporan').innerHTML = d.laporan.length ? d.laporan.map(function (x) {
     return '<div class="kartu"><div class="isi"><b>' + esc(x.alasan) + '</b> · <a href="/lapak/' + esc(x.slug) + '" target="_blank" rel="noopener">' + esc(x.usaha) + '</a><small>' + esc(x.tgl) + (x.catatan ? ' · ' + esc(x.catatan) : '') + '</small></div><button class="netral" data-id="' + esc(x.id) + '" data-aksi="laporanSelesai">Selesai dicek</button></div>'; }).join('') : '<p class="kosong">Tidak ada laporan.</p>';
@@ -92,6 +100,10 @@ document.getElementById('reset').onclick = function () {
   if (k !== 'HAPUS SEMUA') { info.textContent = 'Ketik HAPUS SEMUA persis (huruf besar) untuk konfirmasi.'; return; }
   this.disabled = true; var t = this;
   api('/admin/api/aksi', { aksi: 'resetSemua', konfirmasi: k }).then(function () { info.textContent = 'Semua data sudah dihapus. Sekolah kembali kosong.'; document.getElementById('konfirmasi').value = ''; t.disabled = false; muat(); }).catch(function (er) { info.textContent = er.message; t.disabled = false; });
+};
+document.getElementById('simpan-bata').onclick = function () {
+  var info = document.getElementById('info-bata');
+  api('/admin/api/aksi', { aksi: 'bata', angka: Number(document.getElementById('in-bata').value) || 0 }).then(function () { info.textContent = 'Tersimpan.'; }).catch(function (er) { info.textContent = er.message; });
 };
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-aksi]'); if (!b) return;
