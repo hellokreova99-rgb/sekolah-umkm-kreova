@@ -72,7 +72,7 @@
     <button class="spot" data-spot="gerbang" style="left:430px;top:2350px;width:470px;height:140px" aria-label="Gerbang sekolah, follow dan absen"></button>
     <button class="spot" data-spot="pengumuman" style="left:170px;top:2110px;width:140px;height:150px" aria-label="Papan pengumuman"><span class="pill" style="top:150px">Pengumuman</span></button>
     <button class="spot" data-spot="usulan" style="left:690px;top:2110px;width:130px;height:150px" aria-label="Kotak usulan"><span class="pill" style="top:150px"><span class="dot"></span>Kotak Usulan</span></button>
-    <button class="spot" data-spot="kaskelas" style="left:165px;top:2570px;width:130px;height:120px" aria-label="Pos Kas Kelas"><span class="pill redup" style="top:-58px">Kas Kelas</span></button>
+    <button class="spot" data-spot="kaskelas" style="left:165px;top:2570px;width:130px;height:120px" aria-label="Arena Untung: main Tangkap Untung dan hitung untung"><span class="pill main" style="top:-58px"><span class="dot"></span>Tangkap Untung</span></button>
     <button class="spot" data-spot="koperasi" style="left:610px;top:2565px;width:180px;height:120px" aria-label="Koperasi sekolah, buku paket dan alat praktik gratis"><span class="pill kop" style="top:-64px"><span class="dot"></span>Koperasi Buku</span></button>
     <button class="spot" data-spot="dinding" style="left:745px;top:1860px;width:190px;height:170px" aria-label="Dinding Angkatan Pertama"><span class="pill" style="top:186px"><span class="dot"></span>Dinding Angkatan I</span></button>
     <button class="spot" data-spot="pasar" style="left:142px;top:1150px;width:220px;height:50px" aria-label="Pasar Sekolah, lapak murid"><span class="pill" style="top:-6px"><span class="dot"></span>Pasar Sekolah</span></button>
@@ -99,6 +99,7 @@
 </div>
 <div class="hud-bawah">
   <button class="aksi kuning" id="btn-absen">Absen hari ini</button>
+  <button class="aksi navy" id="btn-main" aria-label="Main Tangkap Untung"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1" fill="#F5C518"/><circle cx="18" cy="14" r="1" fill="#F5C518"/></svg></button>
   <button class="aksi navy" id="btn-ngobrol" aria-label="Ngobrol"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg></button>
   <button class="aksi navy" id="btn-kartu" aria-label="Ubah kartu murid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h3M6 16c.8-1.5 1.8-2 3-2s2.2.5 3 2"/></svg></button>
 </div>
@@ -118,10 +119,10 @@
     <input class="f" id="in-nama" maxlength="16" autocomplete="nickname" placeholder="Contoh: Rina">
     <label class="f" for="in-jualan">Kamu jualan apa?</label>
     <input class="f" id="in-jualan" maxlength="24" placeholder="Contoh: hijab, kue kering, skincare">
-    <label class="f" for="in-ig">Akun Instagram-mu</label>
+    <label class="f" for="in-ig">Akun Instagram-mu <span style="font-weight:600;color:#5A6487">(boleh dikosongkan)</span></label>
     <input class="f" id="in-ig" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@namaakunmu">
     <label class="centang"><input type="checkbox" id="in-igsendiri"> Ini akun IG saya sendiri</label>
-    <p class="catatan" style="margin-top:4px">Tidak tampil di kartu murid. Dipakai untuk lapak di Pasar Sekolah dan saat Bu Naya menyebut murid di Instagram.</p>
+    <p class="catatan" style="margin-top:4px">Tidak tampil di kartu murid. Wajib diisi kalau nanti mau buka lapak di Pasar Sekolah, dan dipakai saat Bu Naya menyebut murid di Instagram.</p>
     <p class="f" style="font-weight:800;font-size:13px;color:#14204F;margin:14px 0 6px">Gaya</p>
     <div class="pilihan" id="pil-rambut"></div>
     <p class="f" style="font-weight:800;font-size:13px;color:#14204F;margin:12px 0 6px">Warna baju</p>
@@ -130,6 +131,7 @@
     <div class="pilihan" id="pil-kulit"></div>
     <div class="salah" id="salah" role="alert"></div>
     <button class="tombol kuning" type="submit">Masuk sekolah</button>
+    <button class="tombol putih" type="button" id="btn-nanti" hidden>Lihat-lihat dulu</button>
   </form>
 </div>
 
@@ -138,5 +140,6 @@
 
 <script src="/peta.js"></script>
 <script src="/game.js"></script>
+<script src="/tangkap.js"></script>
 </body>
 </html>
