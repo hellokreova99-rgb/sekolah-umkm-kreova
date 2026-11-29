@@ -10,9 +10,11 @@ var SEKOLAH = {
     instagram: 'https://www.instagram.com/hey.kreova/',
         tiktok: 'https://www.tiktok.com/@hey.kreova',
     grupFB: '',        // link Grup FB "Sekolah UMKM Kreova"
-    episodeTerbaru: 'https://www.instagram.com/reel/DgMMINgz3hk/' // link video episode terbaru
+    episodeTerbaru: 'https://www.instagram.com/reel/DgPJM4PBtXR/' // link video episode terbaru
   },
   pengumuman: [
+    { tanggal: '29 Nov 2026', judul: 'Baru: main Tangkap Untung', isi: 'Di Kas Kelas sekarang ada game 30 detik: tangkap koin untung, hindari biaya yang bocor. Skor tertinggi minggu ini tampil di papan skor. Ada juga kalkulator untuk menghitung untung asli per pesanan.' },
+    { tanggal: '29 Nov 2026', judul: 'Gedung Kelas 02 dibangun dari bata', isi: 'Mulai episode berikutnya, setiap kiriman video Sekolah UMKM Kreova ke teman = 1 bata untuk Gedung Kelas 02. Jumlah bata dihitung dari angka kiriman asli di Instagram dan diumumkan di episode berikutnya.' },
     { tanggal: '27 Nov 2026', judul: 'Untuk 8 murid perintis', isi: 'Lapakmu sudah punya halaman sendiri, tapi isinya masih kosong. Buka Pasar Sekolah, tambahkan foto asli, deskripsi, dan nomor WA atau link toko. Lapak yang lengkap dipajang di depan dan bisa tampil di video Bu Naya.' },
     { tanggal: '27 Nov 2026', judul: 'Pasar Sekolah: lapak punya halaman sendiri', isi: 'Setiap lapak murid sekarang punya link sendiri berisi produk, foto asli, deskripsi, dan tombol pesan via WhatsApp atau toko online. Pasang link-nya di bio! Lahan lapak baru dibuka dengan mengajak 3 teman daftar lewat link undanganmu.' },
     { tanggal: '26 Nov 2026', judul: 'Koperasi Sekolah dibuka', isi: 'Buku paket pendamping pelajaran dan Seller Tools (gratis untuk murid) sudah ada di Koperasi, tepat di sebelah kanan gerbang. Kelas tetap gratis.' },
@@ -87,7 +89,7 @@ var uid = bacaLokal('kreova_uid'); if (!uid || String(uid).length < 8) { uid = a
 function bersihIG(v) { var s = String(v || '').trim().toLowerCase(), m = s.match(/instagram\.com\/([a-z0-9._]+)/); if (m) s = m[1]; s = s.replace(/^@+/, '').replace(/[^a-z0-9._]/g, '').slice(0, 30); return /^[a-z0-9._]{2,30}$/.test(s) ? s : ''; }
 
 /* ================= Status sekolah (dari server) ================= */
-var STATUS = { online:false, total:null, no:null, absen:null, vote:null, voteHasil:null, voteMinggu:null, lapakSaya:null, lapak:{ pilihan:[], semua:[], syarat:3 }, dinding:null, ig:'', kode:'', undangan:{ masuk:0, sah:0, syarat:3 }, bolehLapak:false };
+var STATUS = { tamu:false, papan:null, bata:null, online:false, total:null, no:null, absen:null, vote:null, voteHasil:null, voteMinggu:null, lapakSaya:null, lapak:{ pilihan:[], semua:[], syarat:3 }, dinding:null, ig:'', kode:'', undangan:{ masuk:0, sah:0, syarat:3 }, bolehLapak:false };
 function terapkanSaya(s) { s = s || {}; STATUS.no = s.no; STATUS.absen = s.absen; STATUS.vote = s.vote; STATUS.lapakSaya = s.lapak; STATUS.ig = s.ig || ''; STATUS.kode = s.kode || ''; STATUS.undangan = s.undangan || STATUS.undangan; STATUS.bolehLapak = !!s.bolehLapak; }
 function linkUndangan() { return location.origin + '/?ajak=' + STATUS.kode; }
 function linkLapak(slug) { return location.origin + '/lapak/' + slug; }
@@ -184,10 +186,11 @@ function perbaruiTarget() {
 function sambungServer(url) {
   var ws = null, idSaya = null, jeda = 1000, antrean = null, tGerak = 0;
   function kirim(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+  function pesanMasuk() { return { t:'masuk', uid:uid, nama:saya.nama, jualan:saya.jualan, ig:saya.ig || '', look:saya.look, x:Math.round(aku.tx), y:Math.round(aku.ty), baru:baruDaftar, ajak:baruDaftar ? (bacaLokal('kreova_ajak') || '') : '' }; }
   function buka() {
     statusOnline(0, 'Menghubungkan…');
     try { ws = new WebSocket(url); } catch (e) { return ulang(); }
-    ws.onopen = function () { jeda = 1000; kirim({ t:'masuk', uid:uid, nama:saya.nama, jualan:saya.jualan, ig:saya.ig || '', look:saya.look, x:Math.round(aku.tx), y:Math.round(aku.ty), baru:baruDaftar, ajak:baruDaftar ? (bacaLokal('kreova_ajak') || '') : '' }); };
+    ws.onopen = function () { jeda = 1000; kirim(saya && aku ? pesanMasuk() : { t:'tamu' }); };
     ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m === 'object') terima(m); };
     ws.onclose = function () { STATUS.online = false; ulang(); };
     ws.onerror = function () { try { ws.close(); } catch (e) {} };
@@ -195,24 +198,35 @@ function sambungServer(url) {
   function ulang() { statusOnline(0, 'Terputus, mencoba lagi…'); setTimeout(buka, jeda); jeda = Math.min(jeda * 2, 15000); }
   function terima(m) {
     if (m.t === 'selamat') {
-      idSaya = m.id; STATUS.online = true;
+      idSaya = m.id; STATUS.online = true; STATUS.tamu = false;
       for (var id in murid) if (!murid[id].saya) hapusMurid(id);
       (m.murid || []).forEach(function (p) { if (p.id === idSaya) return; var mm = perbaruiMurid(p.id, p); mm.x = mm.tx; mm.y = mm.ty; taruh(mm); });
       statusOnline(m.online); STATUS.total = m.total; perbaruiTarget();
       if (m.nama && m.nama !== saya.nama) { saya.nama = m.nama; aku.nama = m.nama; tulisTag(aku); }
       terapkanSaya(m.saya); if (baruDaftar) { try { localStorage.removeItem('kreova_ajak'); } catch (e) {} baruDaftar = false; }
       if (STATUS.ig && !saya.ig) { saya.ig = STATUS.ig; simpanLokal('kreova_murid', saya); }
-      var d = m.dunia || {}; STATUS.dinding = d.dinding; if (d.lapak) STATUS.lapak = d.lapak; if (d.vote) { STATUS.voteHasil = d.vote.hasil; STATUS.voteMinggu = d.vote.minggu; }
+      terapkanDunia(m.dunia);
       aku.beruntun = STATUS.absen ? STATUS.absen.beruntun : 0;
       perbaruiTombolAbsen(); gambarPasar(); segarkanPanel(); cekLapakKosong();
+      if (window.TangkapUntung) TangkapUntung.setelahMasuk();
     }
+    else if (m.t === 'tamu') {
+      STATUS.online = true; STATUS.tamu = true;
+      for (var id2 in murid) if (!murid[id2].saya) hapusMurid(id2);
+      (m.murid || []).forEach(function (p) { var mm = perbaruiMurid(p.id, p); mm.x = mm.tx; mm.y = mm.ty; taruh(mm); });
+      statusOnline(m.online); STATUS.total = m.total; perbaruiTarget();
+      terapkanDunia(m.dunia); perbaruiTombolAbsen(); gambarPasar(); segarkanPanel();
+    }
+    else if (m.t === 'skor') { STATUS.papan = m.papan; if (window.TangkapUntung) TangkapUntung.hasilSimpan(m); segarkanPanel(); }
+    else if (m.t === 'papan') { STATUS.papan = m.papan; segarkanPanel(); }
+    else if (m.t === 'bata') { STATUS.bata = m.n; gambarBata(); segarkanPanel(); }
     else if (m.t === 'masuk') { if (m.p.id !== idSaya) { var mm = perbaruiMurid(m.p.id, m.p); mm.x = mm.tx; mm.y = mm.ty; taruh(mm); } }
     else if (m.t === 'gerak') { if (m.id !== idSaya && murid[m.id]) perbaruiMurid(m.id, { x:m.x, y:m.y }); }
     else if (m.t === 'ngobrol') { var s2 = m.id === idSaya ? aku : murid[m.id]; if (s2) bicara(s2, m.teks); }
     else if (m.t === 'keluar') hapusMurid(m.id);
     else if (m.t === 'jumlah') { statusOnline(m.online); STATUS.total = m.total; perbaruiTarget(); }
     else if (m.t === 'ubah') { if (m.p.id !== idSaya) perbaruiMurid(m.p.id, m.p); }
-    else if (m.t === 'absen') { STATUS.absen = { beruntun:m.beruntun, jumlah:m.jumlah, sudahHariIni:true }; aku.beruntun = m.beruntun; perbaruiTombolAbsen(); toast(m.baru ? (m.beruntun > 1 ? 'Hadir! ' + m.beruntun + ' hari beruntun' : 'Hadir! Absen hari ini tercatat') : 'Kamu sudah absen hari ini'); segarkanPanel(); }
+    else if (m.t === 'absen') { if (!aku) return; STATUS.absen = { beruntun:m.beruntun, jumlah:m.jumlah, sudahHariIni:true }; aku.beruntun = m.beruntun; perbaruiTombolAbsen(); toast(m.baru ? (m.beruntun > 1 ? 'Hadir! ' + m.beruntun + ' hari beruntun' : 'Hadir! Absen hari ini tercatat') : 'Kamu sudah absen hari ini'); segarkanPanel(); }
     else if (m.t === 'vote') { STATUS.voteHasil = m.hasil; STATUS.voteMinggu = m.minggu; if (m.pilihan != null) { STATUS.vote = m.pilihan; toast('Pilihanmu tercatat'); } segarkanPanel(); }
     else if (m.t === 'pasar') { if (m.lapak) STATUS.lapak = m.lapak; gambarPasar(); segarkanPanel(); }
     else if (m.t === 'status') {
@@ -235,6 +249,7 @@ function sambungServer(url) {
     gerak:function (x, y) { clearTimeout(antrean); var tunggu = Math.max(0, 180 - (Date.now() - tGerak)); antrean = setTimeout(function () { tGerak = Date.now(); kirim({ t:'gerak', x:x, y:y }); }, tunggu); },
     ngobrol:function (i, ke) { kirim({ t:'ngobrol', i:i, ke:ke || null }); },
     ubah:function () { kirim({ t:'ubah', nama:saya.nama, jualan:saya.jualan, ig:saya.ig || '', look:saya.look }); },
+    masuk:function () { kirim(pesanMasuk()); },
     kirim:kirim
   };
   setInterval(function () { if (ws && ws.readyState === 1) ws.send('ping'); }, 25000);
@@ -271,7 +286,13 @@ function mulaiJaringan() {
   if (diClaude) { statusOnline(0, 'Menghubungkan…'); window.claude.use('room').then(function (room) { if (room) sambungRoom(room); else statusOnline(0, 'Mode sendiri'); }).catch(function () { statusOnline(0, 'Mode sendiri'); }); return; }
   statusOnline(0, 'Mode sendiri');
 }
-function butuhServer() { if (jaringan.mode === 'server' && STATUS.online) return true; toast('Fitur ini aktif saat sekolah sudah online di servernya'); return false; }
+function terapkanDunia(d) {
+  d = d || {}; STATUS.dinding = d.dinding; if (d.lapak) STATUS.lapak = d.lapak; if (d.vote) { STATUS.voteHasil = d.vote.hasil; STATUS.voteMinggu = d.vote.minggu; }
+  if (d.papan) STATUS.papan = d.papan; if (d.bata != null) STATUS.bata = d.bata; gambarBata();
+}
+function jejak(j) { if (jaringan.kirim) jaringan.kirim({ t:'jejak', j:j }); }
+function mintaDaftar(alasan) { if (alasan) toast(alasan); bukaDaftar(false); }
+function butuhServer() { if (!aku) { mintaDaftar('Daftar dulu (gratis) supaya bisa ikut.'); return false; } if (jaringan.mode === 'server' && STATUS.online) return true; toast('Fitur ini aktif saat sekolah sudah online di servernya'); return false; }
 
 /* ================= Gestur ================= */
 var pts = new Map(), geser = false, awal = null, pinchD = 0;
@@ -318,6 +339,11 @@ SEKOLAH.kelas.forEach(function (k, i) {
   b.innerHTML = k.status === 'buka' ? GEDUNG_KELAS(k.no) + '<span class="buka-badge">Kelas dibuka</span>' : '<span class="gembok" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
   wadahKelas.appendChild(b);
 });
+function gambarBata() {
+  var el = document.getElementById('bata-02');
+  if (!el) { el = document.createElement('div'); el.id = 'bata-02'; el.className = 'pill bata'; el.style.cssText = 'left:' + kelasPos[1][0] + 'px;top:' + (kelasPos[1][1] + 72) + 'px'; wadahKelas.appendChild(el); }
+  el.hidden = STATUS.bata == null; el.textContent = angka(STATUS.bata || 0) + ' bata';
+}
 var GEMBOK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C518" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 var SVG_LAPAK = function (isi) { return '<svg viewBox="0 0 62 60" aria-hidden="true"><ellipse cx="31" cy="57" rx="28" ry="4" fill="#000" opacity=".15"/><rect x="6" y="22" width="50" height="34" fill="' + (isi ? '#F4E6CC' : '#EADBC2') + '"/><rect x="10" y="40" width="42" height="14" fill="' + (isi ? '#A86E3E' : '#C9B79B') + '"/>'
   + (isi ? '<rect x="3" y="12" width="8" height="14" fill="#14204F"/><rect x="11" y="12" width="8" height="14" fill="#F5C518"/><rect x="19" y="12" width="8" height="14" fill="#14204F"/><rect x="27" y="12" width="8" height="14" fill="#F5C518"/><rect x="35" y="12" width="8" height="14" fill="#14204F"/><rect x="43" y="12" width="8" height="14" fill="#F5C518"/><rect x="51" y="12" width="8" height="14" fill="#14204F"/>' : '<rect x="3" y="12" width="56" height="14" fill="#CDBEA5"/>') + '</svg>'; };
@@ -325,30 +351,32 @@ function gambarPasar() {
   var w = document.getElementById('lapak-lapisan'), h = '', pil = STATUS.lapak.pilihan || [];
   LAPAK_POS.forEach(function (p, i) {
     var l = i < 3 ? pil[i] : null, kunci = i >= 3;
-    h += '<button class="lapak' + (l ? '' : ' kosong') + (kunci ? ' terkunci' : '') + '" data-lapak="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px;z-index:' + p[1] + '" aria-label="' + (l ? 'Lapak pilihan ' + esc(l.usaha) : kunci ? 'Lahan lapak terkunci' : 'Lahan lapak kosong') + '">' + SVG_LAPAK(!!l)
-      + (l ? '<span class="papan">' + esc(l.usaha) + '</span>' : '') + (kunci ? '<span class="gembok-lapak" aria-hidden="true">' + GEMBOK + '</span>' : '') + '</button>';
+    h += '<button class="lapak' + (l ? (l.kosong ? ' segera' : '') : ' kosong') + (kunci ? ' terkunci' : '') + '" data-lapak="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px;z-index:' + p[1] + '" aria-label="' + (l ? 'Lapak pilihan ' + esc(l.usaha) : kunci ? 'Lahan lapak terkunci' : 'Lahan lapak kosong') + '">' + SVG_LAPAK(!!l)
+      + (l ? '<span class="papan">' + esc(l.usaha) + (l.kosong ? '<small>segera buka</small>' : '') + '</span>' : '') + (kunci ? '<span class="gembok-lapak" aria-hidden="true">' + GEMBOK + '</span>' : '') + '</button>';
   });
   w.innerHTML = h;
 }
 gambarPasar();
+var ketukTamu = 0;
 function ketuk(sx, sy, t) {
   sembunyikanHint();
   var el = (t && t.closest) ? t.closest('.spot, #naya, .murid.lain, .lapak') : null;
   if (el) { aksiTitik(el); return; }
+  if (!aku) { if (!ketukTamu++) toast('Ketuk tempat untuk melihat-lihat. Daftar gratis supaya punya karakter.'); return; }
   jalanKe((sx - cam.x) / cam.s, (sy - cam.y) / cam.s);
 }
 document.addEventListener('keydown', function (e) {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.spot, #naya, .lapak') && !panel.classList.contains('on')) { e.preventDefault(); aksiTitik(e.target.closest('.spot, #naya, .lapak')); }
 });
 var panelAktif = null;
+function pergi(x, y, selesai) { if (aku) { jalanKe(x, y, selesai); return; } terbang(x, y - 40, Math.max(cam.s, skalaAwal()), 450, selesai); }
 function aksiTitik(el) {
-  if (!aku) return;
-  if (el.id === 'naya') { jalanKe(TITIK.naya[0], TITIK.naya[1], sapaNaya); return; }
+  if (el.id === 'naya') { pergi(TITIK.naya[0], TITIK.naya[1], sapaNaya); return; }
   if (el.dataset.murid) { bukaKartuLain(el.dataset.murid); return; }
-  if (el.dataset.lapak != null) { var i = +el.dataset.lapak, l = i < 3 ? (STATUS.lapak.pilihan || [])[i] : null; jalanKe(LAPAK_POS[i][0], LAPAK_POS[i][1] + 30, function () { if (l) tampilPanel('lapakLain', l.slug); else tampilPanel('pasar'); }); return; }
+  if (el.dataset.lapak != null) { var i = +el.dataset.lapak, l = i < 3 ? (STATUS.lapak.pilihan || [])[i] : null; pergi(LAPAK_POS[i][0], LAPAK_POS[i][1] + 30, function () { if (l) tampilPanel('lapakLain', l.slug); else tampilPanel('pasar'); }); return; }
   var s = el.dataset.spot;
-  if (s === 'kelas') { var k = +el.dataset.i; jalanKe(kelasPos[k][0], kelasPos[k][1] + 70, function () { tampilPanel('kelas', k); }); return; }
-  jalanKe(TITIK[s][0], TITIK[s][1], function () { tampilPanel(s); });
+  if (s === 'kelas') { var k = +el.dataset.i; pergi(kelasPos[k][0], kelasPos[k][1] + 70, function () { tampilPanel('kelas', k); }); return; }
+  pergi(TITIK[s][0], TITIK[s][1], function () { tampilPanel(s); });
 }
 var iSapa = 0, tSapa;
 function sapaNaya() { var b = document.getElementById('bubble-naya'); b.textContent = SAPAAN[iSapa++ % SAPAAN.length]; b.classList.add('on'); clearTimeout(tSapa); tSapa = setTimeout(function () { b.classList.remove('on'); }, 2800); }
@@ -358,6 +386,10 @@ function tombolLink(url, teks, kelas) { return url ? '<a class="tombol ' + kelas
 function barisNama(d) { return '<div' + (d.no === STATUS.no ? ' class="saya"' : '') + '><b>#' + angka(d.no) + '</b>' + esc(d.nama) + '</div>'; }
 var PANEL = {
   gerbang:function () {
+    if (!aku) return '<p class="p-label">GERBANG SEKOLAH</p><h2 class="p-judul" id="p-judul">Selamat datang di Sekolah UMKM Kreova!</h2><div class="kepala-naya">' + KEPALA_NAYA + '</div>'
+      + '<p class="p-teks">Aku Bu Naya, kepala sekolah di sini. Sekolah ini gratis, tanpa gedung, tanpa SPP. Kurikulumnya <b>murid yang ikut susun</b>.</p>'
+      + '<p class="p-teks" style="clear:both">' + (STATUS.total != null ? 'Sudah <b>' + angka(STATUS.total) + ' murid</b> terdaftar. ' : '') + 'Kamu boleh lihat-lihat dulu. Daftar gratis kalau mau absen, ikut vote, simpan skor, dan punya lapak.</p>'
+      + '<button class="tombol kuning" data-aksi="daftar">Daftar jadi murid (gratis)</button><button class="tombol putih" data-aksi="main">Main Tangkap Untung</button>' + tombolLink(SEKOLAH.link.instagram, 'Follow di Instagram', 'utama');
     var abs = STATUS.absen;
     return '<p class="p-label">GERBANG SEKOLAH</p><h2 class="p-judul" id="p-judul">Selamat datang, ' + esc(saya.nama) + '!</h2>'
       + '<div class="kepala-naya">' + KEPALA_NAYA + '</div>'
@@ -395,7 +427,8 @@ var PANEL = {
     return '<p class="p-label">LAPAK MURID · ' + esc(l.kategori).toUpperCase() + '</p><h2 class="p-judul" id="p-judul">' + esc(l.usaha) + '</h2>'
       + (l.perintis ? '<span class="lencana">★ Lapak Perintis</span>' : '') + (l.foto ? '<img class="lapak-foto" src="/foto/' + esc(l.foto) + '.jpg" alt="Foto produk ' + esc(l.usaha) + '">' : '')
       + (l.deskripsi ? '<p class="p-teks">' + esc(l.deskripsi) + '</p>' : '')
-      + '<a class="tombol kuning" href="' + esc(linkLapak(l.slug)) + '" target="_blank" rel="noopener">Lihat produk &amp; pesan</a><button class="tombol putih" data-ke="pasar">Lihat semua lapak</button>'; },
+      + (l.kosong ? '<div class="kartu"><b>Lapak ini segera buka</b><p class="rak-isi">Pemiliknya sedang menyiapkan foto produk, harga, dan cara pesan.</p></div>' : '<a class="tombol kuning" href="' + esc(linkLapak(l.slug)) + '" target="_blank" rel="noopener">Lihat produk &amp; pesan</a>')
+      + '<button class="tombol putih" data-ke="pasar">Lihat semua lapak</button>'; },
   koperasi:function () { var k = SEKOLAH.koperasi;
     if (!k.buka) return '<p class="p-label">KOPERASI SEKOLAH</p><span class="gembok-besar">' + GEMBOK + ' Masih terkunci</span><h2 class="p-judul" id="p-judul">Koperasi segera dibuka</h2><p class="p-teks">Di sini nanti tersedia buku paket untuk setiap pelajaran.</p>';
     function rp(n) { return n ? 'Rp' + angka(n) : 'Gratis'; }
@@ -407,11 +440,12 @@ var PANEL = {
       + '<p class="catatan">' + esc(k.catatanHarga) + ' Pembayaran dan unduhan lewat toko resmi KREOVA di Lynk.id.</p>' + tombolLink(k.toko, 'Buka semua di Lynk.id', 'putih'); },
   kaskelas:function () { return SEKOLAH.kasKelas.buka
     ? '<p class="p-label">POS KAS KELAS</p><h2 class="p-judul" id="p-judul">Dukung Sekolah UMKM Kreova</h2><p class="p-teks">Sekolah tetap gratis. Kas Kelas adalah dukungan sukarela untuk produksi konten. Nominal bebas, tidak ada minimal, tidak wajib.</p>' + (SEKOLAH.kasKelas.gambarQRIS ? '<img src="' + esc(SEKOLAH.kasKelas.gambarQRIS) + '" alt="QRIS Kas Kelas KREOVA" style="width:100%;border-radius:14px;background:#fff">' : '')
-    : '<p class="p-label">POS KAS KELAS</p><span class="gembok-besar">' + GEMBOK + ' Belum dibuka</span><h2 class="p-judul" id="p-judul">Belum dibuka</h2><p class="p-teks">Pos ini baru dibuka setelah kelas-kelas pertama berjalan. Sekolah UMKM Kreova tetap gratis untuk semua murid.</p>'; },
+    : panelArena(); },
   kelas:function (i) { var k = SEKOLAH.kelas[i], buka = k.status === 'buka';
     return '<p class="p-label">KELAS ' + k.no + (buka ? '' : ' · SEGERA DIBUKA') + '</p><h2 class="p-judul" id="p-judul">' + esc(k.judul) + '</h2><p class="p-teks"><b>Masalahnya:</b> ' + esc(k.masalah) + '</p>'
       + (buka ? (k.ringkas ? '<div class="kartu"><small>Ringkasan pelajaran</small><ol style="margin:6px 0 0;padding-left:20px">' + k.ringkas.map(function (r) { return '<li class="p-teks" style="margin:0 0 6px">' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') + tombolLink(k.episode, 'Tonton pelajarannya', 'utama') + (k.pr ? '<div class="kartu" style="margin-top:14px"><small>PR minggu ini</small>' + esc(k.pr) + '</div>' : '') + (k.no === '01' && SEKOLAH.koperasi.buka ? '<button class="tombol putih" data-ke="koperasi">Alat praktik gratis: Seller Tools di Koperasi</button>' : '')
-              : '<p class="p-teks">Kavling ini masih tanah kosong. Mau kelas ini dibuka duluan? Pilih di Kotak Usulan.</p><button class="tombol kuning" data-ke="usulan">Ke Kotak Usulan</button>'); },
+              : (k.no === '02' && STATUS.bata != null ? '<div class="kartu"><small>Gedung Kelas 02 dibangun dari bata</small><b>' + angka(STATUS.bata) + ' bata terkumpul</b><p class="rak-isi">Setiap kiriman video Sekolah UMKM Kreova ke teman = 1 bata. Dihitung dari angka kiriman asli di Instagram.</p></div>' : '')
+              + '<p class="p-teks">Kavling ini masih tanah kosong. Mau kelas ini dibuka duluan? Pilih di Kotak Usulan.</p><button class="tombol kuning" data-ke="usulan">Ke Kotak Usulan</button>'); },
   ngobrol:function () { return '<p class="p-label">OBROLAN CEPAT</p><h2 class="p-judul" id="p-judul">Mau bilang apa?</h2><div class="frasa">' + FRASA.map(function (f, i) { return '<button data-frasa="' + i + '">' + esc(f) + '</button>'; }).join('') + '</div><p class="catatan">Pesan muncul di atas kepalamu dan terlihat oleh murid lain.</p>'; }
 };
 function bukaKartuLain(id) {
@@ -425,7 +459,7 @@ function tampilPanel(nama, arg) { if (nama === 'pasar' && !(panelAktif && panelA
 function bukaPanel(html, info) { if (!panel.classList.contains('on')) fokusSebelum = document.activeElement; panelAktif = info || null; isi.innerHTML = html; panel.scrollTop = 0; panel.classList.add('on'); scrim.classList.add('on'); document.getElementById('tutup').focus(); }
 function segarkanPanel() {
   if (!panel.classList.contains('on') || !panelAktif) return;
-  if (['usulan', 'pasar', 'gerbang', 'pengumuman'].indexOf(panelAktif.nama) < 0) return;
+  if (['usulan', 'pasar', 'gerbang', 'pengumuman', 'kaskelas', 'kelas'].indexOf(panelAktif.nama) < 0) return;
   if (panelAktif.nama === 'pasar' && document.getElementById('form-lapak')) return;
   var ae = document.activeElement, sedangKetik = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && isi.contains(ae);
   if (sedangKetik) return;
@@ -443,7 +477,7 @@ function kirimObrol(i, ke) {
 function absen() { if (!butuhServer()) return; if (STATUS.absen && STATUS.absen.sudahHariIni) { toast('Kamu sudah absen hari ini'); return; } jaringan.kirim({ t:'absen' }); }
 isi.addEventListener('click', function (e) {
   var ke = e.target.closest('[data-ke]');
-  if (ke) { var tuj = ke.dataset.ke; tutupPanel(); var t = TITIK[tuj]; setTimeout(function () { jalanKe(t[0], t[1], function () { tampilPanel(tuj); }); }, 250); return; }
+  if (ke) { var tuj = ke.dataset.ke; tutupPanel(); var t = TITIK[tuj]; setTimeout(function () { pergi(t[0], t[1], function () { tampilPanel(tuj); }); }, 250); return; }
   var fr = e.target.closest('[data-frasa]'); if (fr) { kirimObrol(+fr.dataset.frasa, null); tutupPanel(); return; }
   var sp = e.target.closest('[data-sapa]'); if (sp) { kirimObrol(100, sp.dataset.sapa); tutupPanel(); return; }
   var dk = e.target.closest('[data-dekati]'); if (dk) { var m = murid[dk.dataset.dekati]; tutupPanel(); if (m) jalanKe(m.x + (aku.x < m.x ? -60 : 60), m.y); return; }
@@ -451,6 +485,7 @@ isi.addEventListener('click', function (e) {
   var lb = e.target.closest('#lebih-dinding'); if (lb) { if (butuhServer()) { if (lb.dataset.hal === '0' && !lb.dataset.mulai) { lb.dataset.mulai = '1'; document.getElementById('daftar-dinding').innerHTML = ''; } jaringan.kirim({ t:'dinding', hal:+lb.dataset.hal }); } return; }
   var op = e.target.closest('[data-pilih]');
   if (op) {
+    if (!aku) { mintaDaftar('Daftar dulu (gratis) supaya suaramu dihitung.'); return; }
     if (jaringan.mode === 'server' && STATUS.online) { jaringan.kirim({ t:'pilih', n:+op.dataset.pilih }); isi.querySelectorAll('.opsi').forEach(function (o) { o.setAttribute('aria-pressed', o === op ? 'true' : 'false'); }); }
     else toast('Voting aktif saat sekolah sudah online. Sementara, tulis angka ' + op.dataset.pilih + ' di komentar video.');
   }
@@ -460,11 +495,13 @@ isi.addEventListener('submit', function (e) {
   if (e.target.id === 'form-cari') { var q = document.getElementById('in-cari').value.trim(); if (q.length < 2) { toast('Ketik minimal 2 huruf'); return; } if (butuhServer()) jaringan.kirim({ t:'cari', q:q }); }
   if (e.target.id === 'form-lapak') { if (butuhServer()) kirimLapak(); }
 });
-document.getElementById('btn-ngobrol').onclick = function () { if (aku) tampilPanel('ngobrol'); };
-document.getElementById('btn-kartu').onclick = function () { bukaDaftar(true); };
-document.getElementById('btn-absen').onclick = absen;
+document.getElementById('btn-ngobrol').onclick = function () { if (aku) tampilPanel('ngobrol'); else mintaDaftar('Daftar dulu (gratis) supaya bisa menyapa murid lain.'); };
+document.getElementById('btn-kartu').onclick = function () { bukaDaftar(!!aku); };
+document.getElementById('btn-absen').onclick = function () { if (!aku) bukaDaftar(false); else absen(); };
+document.getElementById('btn-main').onclick = function () { if (window.TangkapUntung) TangkapUntung.mulai(); };
 function perbaruiTombolAbsen() {
   var b = document.getElementById('btn-absen'), a = STATUS.absen;
+  if (!aku) { b.className = 'aksi kuning'; b.textContent = 'Daftar gratis'; return; }
   if (a && a.sudahHariIni) { b.className = 'aksi hadir'; b.textContent = 'Hadir ✓' + (a.beruntun > 1 ? ' · ' + a.beruntun + ' hari' : ''); }
   else { b.className = 'aksi kuning'; b.textContent = 'Absen hari ini'; }
 }
@@ -488,7 +525,7 @@ var ATURAN_LAPAK = '<details class="aturan"><summary>Syarat &amp; aturan lapak</
 var editLapak = false, drafLapak = null, sudahDiingatkan = false;
 function lapakKosong() { var l = STATUS.lapakSaya; return !!(l && l.status === 'tampil' && l.isi && !l.isi.deskripsi && !(l.isi.produk || []).length); }
 function cekLapakKosong() { if (sudahDiingatkan || !lapakKosong()) return; sudahDiingatkan = true; setTimeout(function () { if (panel.classList.contains('on')) return; tampilPanel('pasar'); toast('Lapakmu sudah punya halaman sendiri. Yuk lengkapi!'); }, 4500); }
-function barisLapak(l) { return '<a class="baris-lapak" href="' + esc(linkLapak(l.slug)) + '" target="_blank" rel="noopener">' + (l.foto ? '<img src="/foto/' + esc(l.foto) + '.jpg" alt="" loading="lazy">' : '<span class="tanpa-foto">' + esc(l.usaha.charAt(0)) + '</span>') + '<span><b>' + esc(l.usaha) + '</b><small>' + esc(l.kategori) + (l.perintis ? ' · ★ Perintis' : '') + '</small></span></a>'; }
+function barisLapak(l) { return '<a class="baris-lapak" href="' + esc(linkLapak(l.slug)) + '" target="_blank" rel="noopener">' + (l.foto ? '<img src="/foto/' + esc(l.foto) + '.jpg" alt="" loading="lazy">' : '<span class="tanpa-foto">' + esc(l.usaha.charAt(0)) + '</span>') + '<span><b>' + esc(l.usaha) + '</b><small>' + esc(l.kategori) + (l.perintis ? ' · ★ Perintis' : '') + (l.kosong ? ' · segera buka' : '') + '</small></span></a>'; }
 function panelPasar() {
   var lp = STATUS.lapak || {}, pil = lp.pilihan || [], semua = lp.semua || [];
   var h = '<p class="p-label">PASAR SEKOLAH</p><h2 class="p-judul" id="p-judul">Lapak murid Sekolah UMKM Kreova</h2>'
@@ -500,6 +537,7 @@ function panelPasar() {
   return h;
 }
 function bagianLapakSaya() {
+  if (!aku) return '<div class="kartu"><b>Mau punya lapak juga?</b><p class="rak-isi">Daftar jadi murid dulu (gratis). Setelah itu ajak 3 teman, dan lahan lapakmu terbuka.</p><button class="tombol kuning kecil" data-aksi="daftar">Daftar jadi murid</button></div>';
   if (!(jaringan.mode === 'server' && STATUS.online)) return '<p class="catatan">Lapakmu tampil di sini saat sekolah sudah online.</p>';
   var l = STATUS.lapakSaya, u = STATUS.undangan || { masuk:0, sah:0, syarat:3 }, h = '';
   if (!STATUS.ig) return '<div class="kartu"><b>Isi akun IG-mu dulu</b><p class="rak-isi">Lapak hanya untuk murid yang menulis akun Instagram miliknya sendiri di kartu murid.</p><button class="tombol kuning kecil" data-aksi="kartu">Isi akun IG di kartu murid</button></div>';
@@ -599,6 +637,9 @@ isi.addEventListener('click', function (e) {
   t = e.target.closest('[data-hapusfoto]'); if (t) { simpanDraf(); drafLapak.produk[+t.dataset.hapusfoto].foto = null; gambarUlangForm(); return; }
   t = e.target.closest('[data-aksi="editLapak"]'); if (t) { editLapak = true; drafLapak = null; var g = panel.scrollTop; isi.innerHTML = PANEL.pasar(); panel.scrollTop = g; return; }
   t = e.target.closest('[data-aksi="kartu"]'); if (t) { bukaDaftar(true); return; }
+  t = e.target.closest('[data-aksi="daftar"]'); if (t) { bukaDaftar(false); return; }
+  t = e.target.closest('[data-aksi="main"]'); if (t) { tutupPanel(); if (window.TangkapUntung) TangkapUntung.mulai(); return; }
+  t = e.target.closest('[data-aksi="papan"]'); if (t) { tampilPanel('kaskelas'); return; }
   t = e.target.closest('.link-salin'); if (t) { t.select(); }
 });
 
@@ -631,18 +672,21 @@ function bukaDaftar(ubah) {
   tutupPanel();
   if (saya) { document.getElementById('in-nama').value = saya.nama; document.getElementById('in-jualan').value = saya.jualan || ''; document.getElementById('in-ig').value = saya.ig || STATUS.ig ? '@' + (saya.ig || STATUS.ig) : ''; document.getElementById('in-igsendiri').checked = !!(saya.ig || STATUS.ig); draf = { k:saya.look.k | 0, b:saya.look.b | 0, r:saya.look.r | 0, h:saya.look.h == null ? 2 : saya.look.h | 0 }; }
   document.getElementById('km-judul').textContent = ubah ? 'Ubah kartu murid' : 'Daftar jadi murid';
-  isiPilihan(); document.getElementById('daftar').classList.add('on'); setTimeout(function () { document.getElementById('in-nama').focus(); }, 50);
+  isiPilihan(); document.getElementById('btn-nanti').hidden = !!aku; document.getElementById('daftar').classList.add('on'); setTimeout(function () { document.getElementById('in-nama').focus(); }, 50);
+  if (!aku) jejak('kartu');
 }
+function tutupDaftar() { document.getElementById('daftar').classList.remove('on'); document.getElementById('salah').textContent = ''; }
+document.getElementById('btn-nanti').onclick = function () { tutupDaftar(); if (!aku) toast('Silakan lihat-lihat. Ketuk tempat di peta.'); };
 formDaftar.addEventListener('submit', function (e) {
   e.preventDefault();
   var nama = document.getElementById('in-nama').value.replace(/[<>]/g, '').trim().slice(0, 16);
   var jualan = document.getElementById('in-jualan').value.replace(/[<>]/g, '').trim().slice(0, 24);
   var ig = bersihIG(document.getElementById('in-ig').value);
   if (nama.length < 2) { document.getElementById('salah').textContent = 'Isi nama panggilan minimal 2 huruf.'; return; }
-  if (!ig) { document.getElementById('salah').textContent = 'Isi akun Instagram-mu, contoh: @rinahijab'; return; }
-  if (!document.getElementById('in-igsendiri').checked) { document.getElementById('salah').textContent = 'Centang "Ini akun IG saya sendiri".'; return; }
+  if (document.getElementById('in-ig').value.trim() && !ig) { document.getElementById('salah').textContent = 'Akun Instagram belum benar, contoh: @rinahijab. Boleh dikosongkan.'; return; }
+  if (ig && !document.getElementById('in-igsendiri').checked) { document.getElementById('salah').textContent = 'Centang "Ini akun IG saya sendiri", atau kosongkan akun IG.'; return; }
   document.getElementById('salah').textContent = '';
-  saya = { nama:nama, jualan:jualan, ig:ig, look:{ k:draf.k, b:draf.b, r:draf.r, h:draf.h } }; STATUS.ig = ig;
+  saya = { nama:nama, jualan:jualan, ig:ig || (saya && saya.ig) || '', look:{ k:draf.k, b:draf.b, r:draf.r, h:draf.h } }; if (ig) STATUS.ig = ig;
   simpanLokal('kreova_murid', saya);
   document.getElementById('daftar').classList.remove('on');
   if (aku) { aku.nama = nama; aku.jualan = jualan; aku.look = saya.look; aku.el.querySelector('.tubuh').outerHTML = avatarSVG(saya.look); tulisTag(aku); if (jaringan.ubah) jaringan.ubah(); }
@@ -650,9 +694,17 @@ formDaftar.addEventListener('submit', function (e) {
 });
 
 /* ================= Mulai ================= */
+// Pengunjung baru boleh lihat-lihat dulu tanpa daftar (mode tamu, hanya melihat)
+function mulaiTamu() {
+  STATUS.tamu = true; perbaruiTombolAbsen(); mulaiJaringan();
+  var hn = document.getElementById('hint'); if (hn) hn.textContent = 'Ketuk tempat di peta untuk melihat-lihat';
+  setTimeout(function () { var b = document.getElementById('bubble-naya'); b.textContent = 'Selamat datang! Lihat-lihat dulu, ya.'; b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 3500); }, 900);
+  if (/[?&]main=1/.test(location.search)) setTimeout(function () { if (window.TangkapUntung) TangkapUntung.mulai(); }, 1200);
+}
 function masukSekolah() {
   aku = buatMurid('saya', { nama:saya.nama, jualan:saya.jualan, look:saya.look, x:430, y:2860 }, true);
-  mulaiJaringan();
+  STATUS.tamu = false; perbaruiTombolAbsen();
+  if (jaringan.mode === 'server') jaringan.masuk(); else mulaiJaringan();
   terbang(470, 2420, skalaAwal(), 1600, function () { jalanKe(TITIK.naya[0], TITIK.naya[1], sapaNaya); });
 }
 (function mulai() {
@@ -661,8 +713,47 @@ function masukSekolah() {
   requestAnimationFrame(loop);
   setTimeout(function () {
     var l = document.getElementById('loading'); if (l) { l.style.opacity = 0; setTimeout(function () { if (l.parentNode) l.parentNode.removeChild(l); }, 600); }
-    if (saya && saya.nama && saya.look) masukSekolah(); else bukaDaftar(false);
+    if (saya && saya.nama && saya.look) masukSekolah(); else mulaiTamu();
   }, 500);
 })();
 render();
 window.__sekolah = { STATUS:STATUS, murid:murid, aksiTitik:aksiTitik, tampilPanel:tampilPanel, get aku() { return aku; }, jalanKe:jalanKe };
+
+/* ================= Arena Untung: game + kalkulator (di Pos Kas Kelas) ================= */
+var HITUNG = { harga:25000, modal:15000, potongan:15, kemasan:1500, ongkir:2000, iklan:1000, target:10000 };
+function rpHitung(n) { return (n < 0 ? '−Rp' : 'Rp') + angka(Math.abs(Math.round(n))); }
+function hasilHitung() {
+  var h = HITUNG, pot = Math.min(Math.max(h.potongan, 0), 90) / 100;
+  var biaya = h.harga * pot + h.kemasan + h.ongkir + h.iklan, untung = h.harga - h.modal - biaya;
+  var saran = Math.ceil((h.modal + h.kemasan + h.ongkir + h.iklan + h.target) / (1 - pot) / 500) * 500;
+  return { biaya:biaya, untung:untung, persen:h.harga ? untung / h.harga * 100 : 0, saran:saran };
+}
+function teksHasilHitung() {
+  var r = hasilHitung();
+  return '<div class="hitung-hasil"><div><small>Untung asli per pesanan</small><b class="' + (r.untung < 0 ? 'rugi' : '') + '">' + rpHitung(r.untung) + '</b><span>' + (HITUNG.harga ? Math.round(r.persen) + '% dari harga jual' : '') + '</span></div>'
+    + '<div><small>Biaya yang ikut makan</small><b>' + rpHitung(r.biaya) + '</b><span>potongan + kemasan + ongkir + iklan</span></div>'
+    + '<div class="saran"><small>Harga jual supaya untung ' + rpHitung(HITUNG.target) + '</small><b>' + rpHitung(r.saran) + '</b><span>(modal + biaya + untung) ÷ (1 − potongan)</span></div></div>';
+}
+function panelArena() {
+  var p = STATUS.papan, top = p && p.top ? p.top : [];
+  var papan = top.length ? '<ol class="papan-skor">' + top.map(function (x) { return '<li' + (x.saya ? ' class="saya"' : '') + '><span>' + esc(x.nama) + '</span><b>Rp' + angka(x.skor) + '</b></li>'; }).join('') + '</ol>'
+    : '<p class="catatan">Belum ada skor minggu ini. Jadilah yang pertama!</p>';
+  var f = function (k, label, satuan) { return '<label class="f" for="h-' + k + '">' + label + '</label><div class="isian-angka">' + (satuan === '%' ? '' : '<span>Rp</span>') + '<input class="f" id="h-' + k + '" data-hitung="' + k + '" inputmode="numeric" value="' + HITUNG[k] + '">' + (satuan === '%' ? '<span>%</span>' : '') + '</div>'; };
+  return '<p class="p-label">ARENA UNTUNG · POS KAS KELAS</p><h2 class="p-judul" id="p-judul">Tangkap Untung</h2>'
+    + '<p class="p-teks">Game 30 detik: tangkap koin untung, hindari biaya yang bocor (potongan aplikasi, gratis ongkir, kemasan, iklan). Kalahkan target Bu Naya!</p>'
+    + '<button class="tombol kuning" data-aksi="main">Main sekarang</button>'
+    + '<p class="p-label" style="margin-top:16px">PAPAN SKOR MINGGU INI</p>' + papan
+    + (aku ? '' : '<p class="catatan">Daftar gratis supaya skormu masuk papan.</p>')
+    + '<p class="p-label" style="margin-top:20px">HITUNG UNTUNG ASLI PER PESANAN</p>'
+    + '<p class="catatan" style="margin-top:0">Angka awal adalah contoh dari episode HARI 5. Ganti dengan angka usahamu. Cek potongan terbaru di Seller Center-mu.</p>'
+    + '<form id="form-hitung" class="form-hitung" onsubmit="return false">' + f('harga', 'Harga jual') + f('modal', 'Modal bahan per pesanan') + f('potongan', 'Potongan aplikasi', '%') + f('kemasan', 'Kemasan') + f('ongkir', 'Ongkir yang kamu tanggung') + f('iklan', 'Biaya iklan per pesanan') + f('target', 'Untung yang kamu mau') + '</form>'
+    + '<div id="hitung-hasil">' + teksHasilHitung() + '</div>'
+    + '<p class="catatan">PR Kelas 01: tulis untung asli per pesananmu di komentar episode terbaru.</p>' + tombolLink(SEKOLAH.link.episodeTerbaru, 'Ke episode terbaru', 'putih');
+}
+var sudahHitung = false;
+isi.addEventListener('input', function (e) {
+  var k = e.target.dataset && e.target.dataset.hitung; if (!k) return;
+  var v = Number(String(e.target.value).replace(/[^\d]/g, '')) || 0; HITUNG[k] = v;
+  var w = document.getElementById('hitung-hasil'); if (w) w.innerHTML = teksHasilHitung();
+  if (!sudahHitung) { sudahHitung = true; jejak('hitung'); }
+});
