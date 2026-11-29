@@ -10,9 +10,10 @@ var SEKOLAH = {
     instagram: 'https://www.instagram.com/hey.kreova/',
         tiktok: 'https://www.tiktok.com/@hey.kreova',
     grupFB: '',        // link Grup FB "Sekolah UMKM Kreova"
-    episodeTerbaru: 'https://www.instagram.com/reel/DgPJM4PBtXR/' // link video episode terbaru
+    episodeTerbaru: 'https://www.instagram.com/reel/DgT9DVrBiUG/' // link video episode terbaru
   },
   pengumuman: [
+    { tanggal: '29 Nov 2026', judul: 'Kelas 01 · Pelajaran 2 tayang', isi: 'Tambal lubang kedua: harga jual yang memasukkan semua biaya dan potongan aplikasi. Tonton di Kelas 01 atau episode terbaru, lalu kerjakan PR: tulis untung asli per pesananmu di komentar.' },
     { tanggal: '29 Nov 2026', judul: 'Baru: main Tangkap Untung', isi: 'Di Kas Kelas sekarang ada game 30 detik: tangkap koin untung, hindari biaya yang bocor. Skor tertinggi minggu ini tampil di papan skor. Ada juga kalkulator untuk menghitung untung asli per pesanan.' },
     { tanggal: '29 Nov 2026', judul: 'Gedung Kelas 02 dibangun dari bata', isi: 'Mulai episode berikutnya, setiap kiriman video Sekolah UMKM Kreova ke teman = 1 bata untuk Gedung Kelas 02. Jumlah bata dihitung dari angka kiriman asli di Instagram dan diumumkan di episode berikutnya.' },
     { tanggal: '27 Nov 2026', judul: 'Untuk 8 murid perintis', isi: 'Lapakmu sudah punya halaman sendiri, tapi isinya masih kosong. Buka Pasar Sekolah, tambahkan foto asli, deskripsi, dan nomor WA atau link toko. Lapak yang lengkap dipajang di depan dan bisa tampil di video Bu Naya.' },
@@ -25,7 +26,7 @@ var SEKOLAH = {
   ],
   // status: 'segera' (terkunci) | 'buka'
   kelas: [
-    { no:'01', judul:'Untung Bocor', status:'buka', masalah:'Jualan laku, tapi uangnya entah ke mana: uang usaha campur uang dapur, harga cuma dihitung dari bahan, dan pengeluaran kecil tidak pernah dicatat.', episode:'https://www.instagram.com/reel/DgMMINgz3hk/', pr:'Tulis di komentar video Kelas 01: satu pengeluaran usaha yang paling sering lupa kamu catat. Tantangan 7 hari: pisahkan uang usaha ke satu kantong khusus.',
+    { no:'01', judul:'Untung Bocor', status:'buka', masalah:'Jualan laku, tapi uangnya entah ke mana: uang usaha campur uang dapur, harga cuma dihitung dari bahan, dan pengeluaran kecil tidak pernah dicatat.', episode:'https://www.instagram.com/reel/DgMMINgz3hk/', episode2:'https://www.instagram.com/reel/DgT9DVrBiUG/', pr:'Tulis di komentar video Kelas 01: satu pengeluaran usaha yang paling sering lupa kamu catat. Tantangan 7 hari: pisahkan uang usaha ke satu kantong khusus.',
       ringkas:['Lubang 1: uang usaha dan uang dapur satu dompet, jadi laba dan modal tidak kelihatan.','Lubang 2: harga hanya dari bahan. Kemasan, admin marketplace, ongkir, dan iklan ikut menggerus untung.','Bukan karena malas: otak kita suka mencampur kantong uang dan menghindari catatan saat sepi. Butuh sistem, bukan niat.','Tambalan pertama: pisahkan kantong. Satu untuk usaha, satu untuk pribadi.'] },
     { no:'02', judul:'Seni Balas Chat', status:'segera', masalah:'Pembeli tanya harga lalu menghilang: balasan kaku, panik saat ditawar, follow-up yang terdengar menagih.', episode:'', pr:'' },
     { no:'03', judul:'Harga Tanpa Banting', status:'segera', masalah:'Saat sepi, refleksnya banting harga. Laba habis, pembeli hanya datang saat diskon.', episode:'', pr:'' },
@@ -443,7 +444,7 @@ var PANEL = {
     : panelArena(); },
   kelas:function (i) { var k = SEKOLAH.kelas[i], buka = k.status === 'buka';
     return '<p class="p-label">KELAS ' + k.no + (buka ? '' : ' · SEGERA DIBUKA') + '</p><h2 class="p-judul" id="p-judul">' + esc(k.judul) + '</h2><p class="p-teks"><b>Masalahnya:</b> ' + esc(k.masalah) + '</p>'
-      + (buka ? (k.ringkas ? '<div class="kartu"><small>Ringkasan pelajaran</small><ol style="margin:6px 0 0;padding-left:20px">' + k.ringkas.map(function (r) { return '<li class="p-teks" style="margin:0 0 6px">' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') + tombolLink(k.episode, 'Tonton pelajarannya', 'utama') + (k.pr ? '<div class="kartu" style="margin-top:14px"><small>PR minggu ini</small>' + esc(k.pr) + '</div>' : '') + (k.no === '01' && SEKOLAH.koperasi.buka ? '<button class="tombol putih" data-ke="koperasi">Alat praktik gratis: Seller Tools di Koperasi</button>' : '')
+      + (buka ? (k.ringkas ? '<div class="kartu"><small>Ringkasan pelajaran</small><ol style="margin:6px 0 0;padding-left:20px">' + k.ringkas.map(function (r) { return '<li class="p-teks" style="margin:0 0 6px">' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') + tombolLink(k.episode, k.episode2 ? 'Pelajaran 1: Uang usaha vs uang dapur' : 'Tonton pelajarannya', 'utama') + (k.episode2 ? tombolLink(k.episode2, 'Pelajaran 2: Tambal lubang kedua (harga jual)', 'utama') : '') + (k.pr ? '<div class="kartu" style="margin-top:14px"><small>PR minggu ini</small>' + esc(k.pr) + '</div>' : '') + (k.no === '01' && SEKOLAH.koperasi.buka ? '<button class="tombol putih" data-ke="koperasi">Alat praktik gratis: Seller Tools di Koperasi</button>' : '')
               : (k.no === '02' && STATUS.bata != null ? '<div class="kartu"><small>Gedung Kelas 02 dibangun dari bata</small><b>' + angka(STATUS.bata) + ' bata terkumpul</b><p class="rak-isi">Setiap kiriman video Sekolah UMKM Kreova ke teman = 1 bata. Dihitung dari angka kiriman asli di Instagram.</p></div>' : '')
               + '<p class="p-teks">Kavling ini masih tanah kosong. Mau kelas ini dibuka duluan? Pilih di Kotak Usulan.</p><button class="tombol kuning" data-ke="usulan">Ke Kotak Usulan</button>'); },
   ngobrol:function () { return '<p class="p-label">OBROLAN CEPAT</p><h2 class="p-judul" id="p-judul">Mau bilang apa?</h2><div class="frasa">' + FRASA.map(function (f, i) { return '<button data-frasa="' + i + '">' + esc(f) + '</button>'; }).join('') + '</div><p class="catatan">Pesan muncul di atas kepalamu dan terlihat oleh murid lain.</p>'; }
