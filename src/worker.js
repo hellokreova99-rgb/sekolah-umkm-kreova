@@ -23,7 +23,11 @@ const FOTO_BYTE_MAKS = 220 * 1024;
 const SKOR_MAKS = 300000;    // skor Tangkap Untung tertinggi yang masuk akal (Rp)
 const PAPAN_MAKS = 10;       // jumlah nama di papan skor mingguan
 const STAT_HARI = 21;        // hari statistik yang ditampilkan di admin
-const JEJAK = ["kartu", "main", "hitung", "bagi"]; // jejak yang boleh dikirim browser
+const JEJAK = ["kartu", "main", "hitung", "bagi", "kuis", "kartupelajar", "kejutan", "kas"]; // jejak yang boleh dikirim browser
+// Bata misi murid (dicatat di server, tidak bisa diakali dari browser)
+const BATA = { absen: 5, streak7: 30, vote: 10, kuis: 15, ajak: 25 };
+const BATA_TARGET_02 = 2000; // target pembangunan Gedung Kelas 02 (bata kiriman IG + bata misi murid)
+const TOP_BATA = 10;
 // Link toko online hanya boleh ke situs ini (dan subdomainnya)
 const DOMAIN_TOKO = ["shopee.co.id", "shp.ee", "tokopedia.com", "tokopedia.link", "tiktok.com", "lynk.id", "instagram.com", "facebook.com", "fb.com", "lazada.co.id", "blibli.com", "bukalapak.com"];
 // Kata yang disensor (huruf kecil). Tambah sendiri bila perlu.
@@ -96,8 +100,10 @@ export class Sekolah extends DurableObject {
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     this.batas = new Map();
     this.ctx.blockConcurrencyWhile(async () => {
-      const d = await this.ctx.storage.get(["total", "dinding", "lapak", "antrian", "laporan", "bata"]);
+      const d = await this.ctx.storage.get(["total", "dinding", "lapak", "antrian", "laporan", "bata", "bataMurid", "topBata"]);
       this.bata = d.get("bata") || 0;
+      this.bataMurid = d.get("bataMurid") || 0;
+      this.topBata = d.get("topBata") || [];
       this.total = d.get("total") || 0;
       this.dinding = d.get("dinding") || [];
       this.lapak = d.get("lapak") || [];
@@ -138,7 +144,18 @@ export class Sekolah extends DurableObject {
   }
   async papanSkor() { const minggu = mingguIni(); const top = (await this.ctx.storage.get("skor:" + minggu)) || []; return { minggu, top: top.map(x => ({ nama: x.nama, skor: x.skor })) }; }
   async duniaPublik() {
-    return { dinding: { total: Math.min(this.total, DINDING_MAKS), terbaru: this.dinding.slice(-30).reverse() }, lapak: this.lapakPublik(), vote: { minggu: VOTE_PUTARAN, hasil: await this.hasilVote(VOTE_PUTARAN) }, papan: await this.papanSkor(), bata: this.bata };
+    return { dinding: { total: Math.min(this.total, DINDING_MAKS), terbaru: this.dinding.slice(-30).reverse() }, lapak: this.lapakPublik(), vote: { minggu: VOTE_PUTARAN, hasil: await this.hasilVote(VOTE_PUTARAN) }, papan: await this.papanSkor(), bata: this.bata, bataMurid: this.bataMurid, bataTarget: BATA_TARGET_02, topBata: this.top3() };
+  }
+  top3() { return this.topBata.slice(0, 3).map(x => ({ nama: x.nama, n: x.n })); }
+  // Tambah bata misi ke murid. Pemanggil tetap menyimpan p sendiri.
+  async tambahBata(uid, p, n, alasan) {
+    p.bata = (p.bata || 0) + n; this.bataMurid += n;
+    const ada = this.topBata.find(x => x.uid === uid);
+    if (ada) { ada.n = p.bata; ada.nama = p.nama; } else this.topBata.push({ uid, nama: p.nama, n: p.bata });
+    this.topBata.sort((a, b) => b.n - a.n); this.topBata = this.topBata.slice(0, TOP_BATA);
+    await this.ctx.storage.put({ bataMurid: this.bataMurid, topBata: this.topBata });
+    this.kirimKe(uid, { t: "bataSaya", n: p.bata, tambah: n, alasan });
+    this.siarkan({ t: "bataMurid", n: this.bataMurid, top: this.top3() });
   }
   kirim(ws, pesan) { try { ws.send(JSON.stringify(pesan)); } catch (e) {} }
   kirimKe(uid, pesan) { for (const ws of this.terdaftar()) { const a = ws.deserializeAttachment(); if (a.uid === uid) this.kirim(ws, pesan); } }
@@ -166,6 +183,7 @@ export class Sekolah extends DurableObject {
       no: p.no, ig: p.ig || "", kode: p.kode || "",
       absen: { beruntun: p.absen ? (p.absen.akhir === h || p.absen.akhir === kemarin() ? p.absen.beruntun : 0) : 0, jumlah: p.absen ? p.absen.jumlah : 0, sudahHariIni: !!(p.absen && p.absen.akhir === h) },
       vote: p.vote && p.vote.minggu === VOTE_PUTARAN ? p.vote.n : null,
+      bata: p.bata || 0, kuis: !!p.kuis,
       undangan: { masuk: (p.undangan && p.undangan.masuk) || 0, sah: (p.undangan && p.undangan.sah) || 0, syarat: SYARAT_UNDANGAN },
       bolehLapak: this.bolehLapak(uid, p),
       lapak
@@ -185,6 +203,7 @@ export class Sekolah extends DurableObject {
     if (!pengundang) return;
     pengundang.undangan = pengundang.undangan || { masuk: 0, sah: 0 };
     pengundang.undangan.sah += 1;
+    await this.tambahBata(p.diundang, pengundang, BATA.ajak, "Teman yang kamu ajak sudah sah");
     await this.ctx.storage.put("u:" + p.diundang, pengundang);
     this.kirimKe(p.diundang, { t: "status", saya: this.statusSaya(p.diundang, pengundang) });
     this.kirimKe(p.diundang, { t: "galat", teks: "Undanganmu sah: " + p.nama + " sudah absen " + ABSEN_SAH + " hari!" });
@@ -326,6 +345,8 @@ export class Sekolah extends DurableObject {
       const beruntun = p.absen && p.absen.akhir === kemarin() ? p.absen.beruntun + 1 : 1;
       p.absen = { akhir: h, beruntun, jumlah: (p.absen ? p.absen.jumlah : 0) + 1 };
       await this.cekUndanganSah(a.uid, p);
+      await this.tambahBata(a.uid, p, BATA.absen, "Absen harian");
+      if (beruntun % 7 === 0) await this.tambahBata(a.uid, p, BATA.streak7, "Absen " + beruntun + " hari beruntun");
       await this.ctx.storage.put(kunci, p);
       a.beruntun = beruntun; ws.serializeAttachment(a);
       this.kirim(ws, { t: "absen", baru: true, beruntun, jumlah: p.absen.jumlah });
@@ -335,11 +356,22 @@ export class Sekolah extends DurableObject {
       const n = Number(m.n); if (!Number.isInteger(n) || n < 1 || n > JUMLAH_PILIHAN) return;
       const p = await this.ctx.storage.get(kunci); if (!p) return;
       const minggu = VOTE_PUTARAN; const hasil = await this.hasilVote(minggu);
-      if (p.vote && p.vote.minggu === minggu) { if (p.vote.n === n) return this.kirim(ws, { t: "vote", minggu, hasil, pilihan: n }); hasil[p.vote.n - 1] = Math.max(0, hasil[p.vote.n - 1] - 1); }
+      const pertama = !(p.vote && p.vote.minggu === minggu);
+      if (!pertama) { if (p.vote.n === n) return this.kirim(ws, { t: "vote", minggu, hasil, pilihan: n }); hasil[p.vote.n - 1] = Math.max(0, hasil[p.vote.n - 1] - 1); }
       hasil[n - 1] += 1; p.vote = { minggu, n };
+      if (pertama) await this.tambahBata(a.uid, p, BATA.vote, "Vote di Kotak Usulan");
       await this.ctx.storage.put({ ["vote:" + minggu]: hasil, [kunci]: p });
       this.kirim(ws, { t: "vote", minggu, hasil, pilihan: n });
       this.siarkan({ t: "vote", minggu, hasil }, ws);
+    } else if (m.t === "kuis") {
+      const skor = Number(m.skor); if (!Number.isInteger(skor) || skor < 0 || skor > 3) return;
+      const p = await this.ctx.storage.get(kunci); if (!p) return;
+      if (p.kuis) return this.kirim(ws, { t: "kuis", baru: false });
+      p.kuis = { skor, tgl: hariIni() };
+      await this.tambahBata(a.uid, p, BATA.kuis, "Kuis Diagnosa Kelas 01");
+      await this.ctx.storage.put(kunci, p);
+      await this.catat("kuisBata");
+      this.kirim(ws, { t: "kuis", baru: true });
     } else if (m.t === "cari") {
       const q = bersihkan(m.q, 16).toLowerCase(); if (q.length < 2) return this.kirim(ws, { t: "hasilCari", q, hasil: [] });
       this.kirim(ws, { t: "hasilCari", q, hasil: this.dinding.filter(d => d.nama.toLowerCase().includes(q)).slice(0, 12) });
@@ -447,7 +479,8 @@ export class Sekolah extends DurableObject {
     const d = this.dinding.find(x => x.no === p.no); if (d) d.nama = nama;
     for (const l of this.lapak) if (l.uid === uid) l.nama = nama;
     for (const l of this.antrian) if (l.uid === uid) l.nama = nama;
-    await this.ctx.storage.put({ dinding: this.dinding, lapak: this.lapak, antrian: this.antrian });
+    for (const x of this.topBata) if (x.uid === uid) x.nama = nama;
+    await this.ctx.storage.put({ dinding: this.dinding, lapak: this.lapak, antrian: this.antrian, topBata: this.topBata });
   }
 
   async admin(request, url) {
@@ -458,7 +491,7 @@ export class Sekolah extends DurableObject {
     if (url.pathname === "/admin/api/data" && request.method === "GET") {
       const lihat = {}; for (const l of this.lapak) lihat[l.slug] = (await this.ctx.storage.get("lihat:" + l.slug)) || 0;
       const stat = []; for (let i = 0; i < STAT_HARI; i++) { const h = hariIni(Date.now() - i * 86400e3); stat.push({ hari: h, ...((await this.ctx.storage.get("stat:" + h)) || {}) }); }
-      return json({ stat, bata: this.bata, papan: (await this.ctx.storage.get("skor:" + mingguIni())) || [], tamu: this.penonton().length - this.terdaftar().length, total: this.total, online: this.terdaftar().length, antrian: this.antrian, lapak: this.lapak.map(l => ({ ...l, dilihat: lihat[l.slug] })), laporan: this.laporan, minggu: VOTE_PUTARAN, vote: await this.hasilVote(VOTE_PUTARAN), pilihan: this.lapakPublik().pilihan.map(x => x.slug), syarat: SYARAT_UNDANGAN });
+      return json({ stat, bata: this.bata, bataMurid: this.bataMurid, topBata: this.topBata, papan: (await this.ctx.storage.get("skor:" + mingguIni())) || [], tamu: this.penonton().length - this.terdaftar().length, total: this.total, online: this.terdaftar().length, antrian: this.antrian, lapak: this.lapak.map(l => ({ ...l, dilihat: lihat[l.slug] })), laporan: this.laporan, minggu: VOTE_PUTARAN, vote: await this.hasilVote(VOTE_PUTARAN), pilihan: this.lapakPublik().pilihan.map(x => x.slug), syarat: SYARAT_UNDANGAN });
     }
     if (url.pathname === "/admin/api/aksi" && request.method === "POST") {
       let b; try { b = await request.json(); } catch (e) { return json({ galat: "Data tidak valid." }, 400); }
@@ -488,7 +521,7 @@ export class Sekolah extends DurableObject {
       } else if (aksi === "bata") {
         const n = Math.round(Number(b.angka)); if (!Number.isFinite(n) || n < 0 || n > 1000000) return json({ galat: "Isi angka bata 0 atau lebih." }, 400);
         this.bata = n; await this.ctx.storage.put("bata", n);
-        this.siarkan({ t: "bata", n });
+        this.siarkan({ t: "bata", n, murid: this.bataMurid });
         return json({ ok: true });
       } else if (aksi === "laporanSelesai") {
         this.laporan = this.laporan.filter(x => x.id !== b.id);
@@ -497,7 +530,7 @@ export class Sekolah extends DurableObject {
       } else if (aksi === "resetSemua") {
         if (b.konfirmasi !== "HAPUS SEMUA") return json({ galat: "Ketik HAPUS SEMUA untuk konfirmasi." }, 400);
         await this.ctx.storage.deleteAll();
-        this.total = 0; this.dinding = []; this.lapak = []; this.antrian = []; this.laporan = []; this.bata = 0;
+        this.total = 0; this.dinding = []; this.lapak = []; this.antrian = []; this.laporan = []; this.bata = 0; this.bataMurid = 0; this.topBata = [];
         for (const ws of this.ctx.getWebSockets()) { this.kirim(ws, { t: "reset" }); try { ws.close(4000, "reset"); } catch (e) {} }
         return json({ ok: true, reset: true });
       } else if (aksi === "hapus") {
