@@ -13,6 +13,7 @@ var SEKOLAH = {
     episodeTerbaru: 'https://www.instagram.com/reel/DgWhNNTBT8T/' // link video episode terbaru
   },
   pengumuman: [
+    { tanggal: '1 Des 2026', judul: 'Misi bata & Kas Sekolah', isi: 'Gedung Kelas 02 sekarang dibangun dari dua sumber: kiriman video Sekolah UMKM Kreova di Instagram dan bata misi murid (absen, kuis Kelas 01, vote, ajak teman). Ketuk angka bata di atas layar untuk lihat misimu. Kas Sekolah juga dibuka untuk patungan sukarela, sekolah tetap gratis.' },
     { tanggal: '30 Nov 2026', judul: 'Kelas 01 · Pelajaran 3 tayang', isi: 'Tambal lubang ketiga: pengeluaran kecil yang nggak dicatat (parkir, plastik, lakban, kuota, bensin). Tonton di Kelas 01 atau episode terbaru, lalu kerjakan PR: catat pengeluaran kecilmu 3 hari dan tulis totalnya di komentar.' },
     { tanggal: '29 Nov 2026', judul: 'Kelas 01 · Pelajaran 2 tayang', isi: 'Tambal lubang kedua: harga jual yang memasukkan semua biaya dan potongan aplikasi. Tonton di Kelas 01 atau episode terbaru, lalu kerjakan PR: tulis untung asli per pesananmu di komentar.' },
     { tanggal: '29 Nov 2026', judul: 'Baru: main Tangkap Untung', isi: 'Di Kas Kelas sekarang ada game 30 detik: tangkap koin untung, hindari biaya yang bocor. Skor tertinggi minggu ini tampil di papan skor. Ada juga kalkulator untuk menghitung untung asli per pesanan.' },
@@ -199,6 +200,7 @@ function sambungServer(url) {
   }
   function ulang() { statusOnline(0, 'Terputus, mencoba lagi…'); setTimeout(buka, jeda); jeda = Math.min(jeda * 2, 15000); }
   function terima(m) {
+    if (window.Fitur && Fitur.pesan(m)) return;
     if (m.t === 'selamat') {
       idSaya = m.id; STATUS.online = true; STATUS.tamu = false;
       for (var id in murid) if (!murid[id].saya) hapusMurid(id);
@@ -446,7 +448,7 @@ var PANEL = {
   kelas:function (i) { var k = SEKOLAH.kelas[i], buka = k.status === 'buka';
     return '<p class="p-label">KELAS ' + k.no + (buka ? '' : ' · SEGERA DIBUKA') + '</p><h2 class="p-judul" id="p-judul">' + esc(k.judul) + '</h2><p class="p-teks"><b>Masalahnya:</b> ' + esc(k.masalah) + '</p>'
       + (buka ? (k.ringkas ? '<div class="kartu"><small>Ringkasan pelajaran</small><ol style="margin:6px 0 0;padding-left:20px">' + k.ringkas.map(function (r) { return '<li class="p-teks" style="margin:0 0 6px">' + esc(r) + '</li>'; }).join('') + '</ol></div>' : '') + tombolLink(k.episode, k.episode2 ? 'Pelajaran 1: Uang usaha vs uang dapur' : 'Tonton pelajarannya', 'utama') + (k.episode2 ? tombolLink(k.episode2, 'Pelajaran 2: Tambal lubang kedua (harga jual)', 'utama') : '') + (k.episode3 ? tombolLink(k.episode3, 'Pelajaran 3: Tambal lubang ketiga (pengeluaran kecil)', 'utama') : '') + (k.pr ? '<div class="kartu" style="margin-top:14px"><small>PR minggu ini</small>' + esc(k.pr) + '</div>' : '') + (k.no === '01' && SEKOLAH.koperasi.buka ? '<button class="tombol putih" data-ke="koperasi">Alat praktik gratis: Seller Tools di Koperasi</button>' : '')
-              : (k.no === '02' && STATUS.bata != null ? '<div class="kartu"><small>Gedung Kelas 02 dibangun dari bata</small><b>' + angka(STATUS.bata) + ' bata terkumpul</b><p class="rak-isi">Setiap kiriman video Sekolah UMKM Kreova ke teman = 1 bata. Dihitung dari angka kiriman asli di Instagram.</p></div>' : '')
+              : (k.no === '02' && STATUS.bata != null ? '<div class="kartu"><small>Gedung Kelas 02 dibangun dari bata</small><b>' + angka((STATUS.bata || 0) + (STATUS.bataMurid || 0)) + ' bata terkumpul</b><p class="rak-isi">Dari kiriman video Sekolah UMKM Kreova di Instagram + bata misi murid (absen, kuis, vote, ajak teman).</p><button class="tombol kuning kecil" data-fitur="misi">Lihat misi bata</button></div>' : '')
               + '<p class="p-teks">Kavling ini masih tanah kosong. Mau kelas ini dibuka duluan? Pilih di Kotak Usulan.</p><button class="tombol kuning" data-ke="usulan">Ke Kotak Usulan</button>'); },
   ngobrol:function () { return '<p class="p-label">OBROLAN CEPAT</p><h2 class="p-judul" id="p-judul">Mau bilang apa?</h2><div class="frasa">' + FRASA.map(function (f, i) { return '<button data-frasa="' + i + '">' + esc(f) + '</button>'; }).join('') + '</div><p class="catatan">Pesan muncul di atas kepalamu dan terlihat oleh murid lain.</p>'; }
 };
