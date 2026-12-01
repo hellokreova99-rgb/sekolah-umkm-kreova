@@ -58,6 +58,23 @@
         <path d="M-56 -4 L0 -44 L56 -4 Z" fill="#F5C518"/><path d="M-56 -4 L56 -4 L50 4 L-50 4 Z" fill="#C99E0A"/>
         <circle cx="0" cy="-20" r="11" fill="#14204F"/><text x="0" y="-15" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#F5C518">K</text>
       </g>
+      <!-- pos kas sekolah (patungan bata), dekat kavling Kelas 02 -->
+      <g transform="translate(690 1745)">
+        <ellipse cx="0" cy="44" rx="58" ry="9" fill="#000" opacity=".14"/>
+        <rect x="-44" y="-8" width="88" height="52" rx="4" fill="#C8553D"/>
+        <path d="M-44 6 H44 M-44 20 H44 M-44 34 H44 M-22 -8 V6 M22 -8 V6 M0 6 V20 M-30 20 V34 M30 20 V34 M0 34 V44" stroke="#8E3B2A" stroke-width="2.5"/>
+        <rect x="-30" y="4" width="60" height="26" rx="5" fill="#14204F"/>
+        <text x="0" y="22" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="14" fill="#F5C518">KAS</text>
+        <path d="M-54 -6 L0 -42 L54 -6 Z" fill="#14204F"/><path d="M-54 -6 H54 L48 1 H-48 Z" fill="#F5C518"/>
+      </g>
+      <!-- kotak kejutan bu naya -->
+      <g transform="translate(905 2470)">
+        <ellipse cx="0" cy="34" rx="40" ry="8" fill="#000" opacity=".16"/>
+        <rect x="-30" y="-14" width="60" height="46" rx="5" fill="#F5C518" stroke="#C99E0A" stroke-width="3"/>
+        <rect x="-34" y="-26" width="68" height="16" rx="4" fill="#C8553D"/>
+        <rect x="-6" y="-26" width="12" height="58" fill="#C8553D"/>
+        <path d="M0 -26 C-18 -46 -30 -30 0 -26 C30 -30 18 -46 0 -26" fill="none" stroke="#C8553D" stroke-width="5"/>
+      </g>
       <!-- dinding angkatan pertama -->
       <g transform="translate(745 1870)">
         <ellipse cx="0" cy="62" rx="96" ry="12" fill="#000" opacity=".14"/>
@@ -76,6 +93,8 @@
     <button class="spot" data-spot="koperasi" style="left:610px;top:2565px;width:180px;height:120px" aria-label="Koperasi sekolah, buku paket dan alat praktik gratis"><span class="pill kop" style="top:-64px"><span class="dot"></span>Koperasi Buku</span></button>
     <button class="spot" data-spot="dinding" style="left:745px;top:1860px;width:190px;height:170px" aria-label="Dinding Angkatan Pertama"><span class="pill" style="top:186px"><span class="dot"></span>Dinding Angkatan I</span></button>
     <button class="spot" data-spot="pasar" style="left:142px;top:1150px;width:220px;height:50px" aria-label="Pasar Sekolah, lapak murid"><span class="pill" style="top:-6px"><span class="dot"></span>Pasar Sekolah</span></button>
+    <button class="spot" data-spot="kas" style="left:690px;top:1740px;width:130px;height:110px" aria-label="Kas Sekolah, patungan bata sukarela"><span class="pill kas" style="top:-60px"><span class="dot"></span>Kas Sekolah</span></button>
+    <button class="spot kejutan" data-spot="kejutan" style="left:905px;top:2465px;width:100px;height:100px" aria-label="Kotak Kejutan Bu Naya"><span class="pill kado-pill" style="top:-54px">🎁 Kejutan</span></button>
     <div id="kelas-spots"></div>
     <div id="lapak-lapisan"></div>
     <div class="pill" style="left:370px;top:1640px;font-size:22px">Ruang Kelas · ketuk kavling</div>
@@ -91,6 +110,8 @@
   <div class="brand"><div class="perisai"><img src="/lambang.svg" alt=""></div><div><b>SEKOLAH UMKM KREOVA</b><span>Sekolah virtual · tanpa gedung, tanpa SPP</span></div></div>
   <div class="chip" id="chip-online"><span class="lampu" id="lampu"></span><span id="teks-online">Menghubungkan…</span></div>
   <div class="chip" id="chip-target" hidden></div>
+  <button class="chip tombol-chip" id="chip-bata" hidden aria-label="Misi pengumpul bata">🧱 0 bata</button>
+  <button class="chip tombol-chip tanya" id="btn-tanya" aria-label="Cara mulai di sekolah">?</button>
 </div>
 <div class="hud-right">
   <button class="ctl" id="zin" aria-label="Perbesar">+</button>
@@ -141,5 +162,6 @@
 <script src="/peta.js"></script>
 <script src="/game.js"></script>
 <script src="/tangkap.js"></script>
+<script src="/fitur.js"></script>
 </body>
 </html>
