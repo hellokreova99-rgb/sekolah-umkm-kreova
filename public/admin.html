@@ -53,7 +53,7 @@
 <script>
 var kunci = '';
 try { kunci = sessionStorage.getItem('kunciAdmin') || ''; } catch (e) {}
-var PILIHAN = ['Chat di-ghosting','Perang harga','Pembeli nggak balik','Capek ngurus sendiri','Mulai dari nol']; // putaran 2, sama dengan game.js
+var PILIHAN = ['Stop Kena Potongan Pajak Marketplace','Mulai Usaha Modal Nol Tanpa Pinjol','Jualan Laris Saat Daya Beli Lesu','Cari Tambahan Tanpa Tertipu Modus Tugas','AI Gratis Jadi Admin Tokomu']; // putaran 3, sama dengan game.js
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function api(path, body) {
   return fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': kunci, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
