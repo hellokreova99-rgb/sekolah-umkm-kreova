@@ -10,7 +10,8 @@ const KATEGORI = ["Fashion", "Makanan & Minuman", "Kecantikan", "Kerajinan", "Ru
 const JUMLAH_PILIHAN = 5;
 // Putaran voting Kotak Usulan. Ganti teks ini untuk memulai putaran baru (hasil putaran lama tetap tersimpan).
 // Putaran 1 (vote:2026-11-23) dimenangkan "Untung bocor" -> Kelas 01.
-const VOTE_PUTARAN = "putaran-2";
+// Putaran 2 (vote:putaran-2, 17 suara) ditutup 3 Des 2026 tanpa pemenang karena kurikulum semester baru.
+const VOTE_PUTARAN = "putaran-3";
 const MAKS_ONLINE = 150;
 const DINDING_MAKS = 1000;   // murid ke-1 s.d. ke-1000 = Angkatan Pertama
 const LAPAK_PILIHAN = 3;     // jumlah lapak yang dipajang di peta Pasar Sekolah
