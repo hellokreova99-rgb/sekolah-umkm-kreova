@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Cek Harga Aman · Sekolah UMKM Kreova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14204F;--navy2:#0C1538;--kuning:#F5C518;--krem:#FBF7EE;--garis:#E5E1D6;--abu:#5B6478;--hijau:#0F9D58;--hijau2:#E3F5EA;--oranye:#C2700A;--oranye2:#FFF2DB;--merah:#D33A2C;--merah2:#FDE7E4;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--krem);color:var(--navy);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;padding:18px 18px 54px;position:relative;overflow:hidden}
+header:after{content:'';position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:var(--kuning);opacity:.16}
+.lencana{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:999px}
+.lencana i{width:16px;height:16px;border-radius:50%;background:var(--kuning);display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:var(--navy);font-size:10px;font-weight:800}
+h1{margin:12px 0 4px;font-size:26px;line-height:1.15;font-weight:800}
+h1 span{color:var(--kuning)}
+header p{margin:0;opacity:.85;font-size:14px;max-width:560px}
+main{max-width:760px;margin:-38px auto 0;padding:0 12px 120px;position:relative}
+nav.tab{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:var(--r);padding:6px;box-shadow:0 6px 20px rgba(20,32,79,.1);position:sticky;top:8px;z-index:20}
+nav.tab button{border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;color:var(--abu)}
+nav.tab button b{display:block;font-size:17px;margin-bottom:2px}
+nav.tab button[aria-selected=true]{background:var(--navy);color:#fff}
+section.hal{display:none;margin-top:14px}section.hal.aktif{display:block}
+.kartu{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 2px 8px rgba(20,32,79,.06);margin-bottom:12px;border:1px solid var(--garis)}
+.kartu h2{margin:0 0 4px;font-size:17px}
+.kartu h3{margin:14px 0 6px;font-size:14px}
+.ket{color:var(--abu);font-size:13px;margin:0 0 10px}
+label.f{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px}
+.in{width:100%;border:1.5px solid var(--garis);border-radius:10px;padding:10px 11px;background:#fff;min-height:44px}
+.in:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(245,197,24,.45)}
+.rp{position:relative}.rp:before{content:'Rp';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--abu);font-weight:700}.rp .in{padding-left:34px}
+.pc{position:relative}.pc:after{content:'%';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--abu);font-weight:700}.pc .in{padding-right:30px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.utama{background:var(--kuning);color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.garis{background:#fff;border:1.5px solid var(--garis);color:var(--navy)}
+.btn.kecil{padding:6px 10px;min-height:34px;font-size:13px}
+.baris-btn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ringkas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ringkas div{border-radius:12px;padding:10px;text-align:center;font-weight:800}
+.ringkas b{display:block;font-size:24px;line-height:1}
+.ringkas small{font-size:11.5px;font-weight:700}
+.st-u{background:var(--hijau2);color:var(--hijau)}.st-t{background:var(--oranye2);color:var(--oranye)}.st-r{background:var(--merah2);color:var(--merah)}
+.produk{border:1.5px solid var(--garis);border-radius:13px;padding:12px;margin-bottom:10px;background:#fff}
+.produk.r{border-color:#F3B4AD}.produk.t{border-color:#F4D29B}.produk.u{border-color:#AEDFC1}
+.p-atas{display:flex;gap:8px;align-items:center}
+.p-atas .in{font-weight:700}
+.hapus{border:0;background:none;color:var(--abu);font-size:22px;line-height:1;cursor:pointer;width:36px;height:36px;flex:none;border-radius:8px}
+.hasil{margin-top:10px;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;font-size:13.5px}
+.lbl{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.hasil .k{color:var(--abu);font-weight:600}
+.hasil .v{font-weight:800;text-align:right}
+.saran{grid-column:1/-1;margin-top:4px;font-size:13px;font-weight:700}
+.rinci{grid-column:1/-1}
+.rinci summary{cursor:pointer;color:var(--abu);font-size:12.5px;font-weight:700}
+.rinci table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.rinci td{padding:3px 0;border-bottom:1px dashed var(--garis)}.rinci td:last-child{text-align:right}
+.tip{background:var(--navy);color:#fff;border-radius:var(--r);padding:14px 16px;font-size:13.5px}
+.tip b{color:var(--kuning)}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;background:var(--krem);border:1px solid var(--garis);border-radius:999px;padding:4px 10px;margin:2px 4px 2px 0}
+.tog{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--garis);border-radius:11px;margin-top:10px;cursor:pointer;background:#fff}
+.tog input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin-top:1px}
+.tog small{display:block;color:var(--abu);font-weight:500;font-size:12.5px}
+.mp-tab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mp-tab button{border:1.5px solid var(--garis);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.mp-tab button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cair-besar{text-align:center;padding:16px 8px 6px}
+.cair-besar small{display:block;font-weight:700;color:var(--abu);font-size:12.5px}
+.cair-besar b{display:block;font-size:34px;line-height:1.1;margin-top:2px}
+.bar-pot{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:12px 0 6px;background:var(--hijau2)}
+.bar-pot i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--abu);font-weight:600}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.tbl td{padding:7px 0;border-bottom:1px solid var(--garis)}.tbl td:last-child{text-align:right;font-weight:800}
+.tbl tr.tot td{border-bottom:0;font-size:15px}
+.hemat{margin-top:12px;border-radius:11px;padding:11px 12px;background:var(--hijau2);color:#0B6B3D;font-size:13.5px;font-weight:600}
+.surat-wrap{background:#fff;border:1px solid var(--garis);border-radius:8px;padding:28px 26px;font-family:'Times New Roman',Times,serif;font-size:14.5px;line-height:1.6;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.surat-wrap h4{text-align:center;margin:0 0 18px;font-size:15.5px;letter-spacing:.02em;text-decoration:underline}
+.surat-wrap table{border-collapse:collapse;margin:6px 0 10px}.surat-wrap td{vertical-align:top;padding:1px 6px 1px 0}
+.surat-wrap .ttd{margin-top:22px;margin-left:auto;width:230px;text-align:center}
+.meterai{width:92px;height:62px;border:1.5px dashed #999;margin:8px auto;display:flex;align-items:center;justify-content:center;font-size:11px;color:#777;font-family:Arial,sans-serif;text-align:center;line-height:1.2}
+.kotak{display:inline-block;width:13px;height:13px;border:1.3px solid #111;margin-right:6px;vertical-align:-1px;text-align:center;line-height:11px;font-size:11px}
+.langkah{counter-reset:l;padding:0;margin:6px 0 0;list-style:none}
+.langkah li{counter-increment:l;position:relative;padding:0 0 10px 34px;font-size:13.5px}
+.langkah li:before{content:counter(l);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--kuning);color:var(--navy);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.catatan{font-size:12px;color:var(--abu);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;font-size:12px;color:var(--abu);padding:20px 12px 40px}
+@media (max-width:420px){.g3{grid-template-columns:1fr 1fr}h1{font-size:23px}.ringkas b{font-size:21px}nav.tab button{font-size:11.5px}}
+@media print{
+  body{background:#fff}
+  header,nav.tab,footer,.toast,.noprint,section.hal:not(#hal-surat),#hal-surat .kartu:not(.cetak){display:none!important}
+  main{margin:0;padding:0;max-width:none}
+  #hal-surat{display:block!important}
+  .kartu.cetak{border:0;box-shadow:none;padding:0;margin:0}
+  .surat-wrap{border:0;box-shadow:none;padding:10mm 14mm;font-size:12.5pt}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="lencana"><i>K</i>SEKOLAH UMKM KREOVA · ALAT PRAKTIK</span>
+  <h1>Cek Harga <span>Aman</span></h1>
+  <p>Cari produk yang diam-diam rugi setelah potongan marketplace, dapatkan harga baru yang aman, dan siapkan surat pernyataan omzet supaya tidak kena pungutan PPh 0,5%.</p>
+</header>
+<main>
+<nav class="tab" role="tablist">
+  <button role="tab" data-hal="produk" aria-selected="true"><b>📦</b>Cek Produk</button>
+  <button role="tab" data-hal="cair" aria-selected="false"><b>💸</b>Simulasi Cair</button>
+  <button role="tab" data-hal="surat" aria-selected="false"><b>📄</b>Surat Pajak</button>
+  <button role="tab" data-hal="atur" aria-selected="false"><b>⚙️</b>Potongan</button>
+</nav>
+
+<!-- ===================== CEK PRODUK ===================== -->
+<section class="hal aktif" id="hal-produk">
+  <div class="kartu">
+    <h2>Produk kamu</h2>
+    <p class="ket">Isi modal dan harga jual tiap produk. Aplikasi menghitung semua potongan dan memberi tanda <b style="color:var(--merah)">Rugi</b>, <b style="color:var(--oranye)">Tipis</b>, atau <b style="color:var(--hijau)">Aman</b>.</p>
+    <div class="g2">
+      <div><label class="f" for="target">Target untung bersih</label><div class="pc"><input class="in" id="target" type="number" inputmode="decimal" min="0" max="80" step="1"></div></div>
+      <div><label class="f" for="kemas">Kemasan per pesanan</label><div class="rp"><input class="in" id="kemas" type="number" inputmode="numeric" min="0" step="100"></div></div>
+    </div>
+    <div class="g2">
+      <div><label class="f" for="retur">Cadangan retur/rusak</label><div class="pc"><input class="in" id="retur" type="number" inputmode="decimal" min="0" max="30" step="0.5"></div></div>
+      <div><label class="f" for="bulat">Bulatkan harga ke</label><select class="in" id="bulat"><option value="100">Rp100</option><option value="500">Rp500</option><option value="1000">Rp1.000</option></select></div>
+    </div>
+    <label class="tog"><input type="checkbox" id="pph"><span><b>Saya sudah kirim surat pernyataan omzet</b><small>Kalau belum, marketplace memotong PPh 0,5% dari penjualan. Buat suratnya di menu Surat Pajak.</small></span></label>
+  </div>
+
+  <div class="ringkas" id="ringkas"></div>
+  <div id="daftar"></div>
+  <div class="baris-btn noprint">
+    <button class="btn utama" id="tambah">+ Tambah produk</button>
+    <button class="btn garis" id="contoh">Isi contoh</button>
+    <button class="btn garis" id="unduh">Unduh daftar (CSV)</button>
+  </div>
+  <p class="catatan">Untung bersih = harga jual − modal − semua potongan marketplace − kemasan − cadangan retur. Belum termasuk biaya iklan dan ongkos operasional bulanan (sewa, listrik, gaji).</p>
+</section>
+
+<!-- ===================== SIMULASI CAIR ===================== -->
+<section class="hal" id="hal-cair">
+  <div class="kartu">
+    <h2>Berapa yang benar-benar masuk rekening?</h2>
+    <p class="ket">Masukkan omzet sebulan di satu marketplace. Hasilnya perkiraan dari pengaturan potongan kamu.</p>
+    <div class="mp-tab" id="cair-mp"></div>
+    <div class="g2">
+      <div><label class="f" for="c-omzet">Omzet sebulan</label><div class="rp"><input class="in" id="c-omzet" type="number" inputmode="numeric" min="0" step="1000"></div></div>
+      <div><label class="f" for="c-pesan">Jumlah pesanan</label><input class="in" id="c-pesan" type="number" inputmode="numeric" min="1" step="1"></div>
+    </div>
+    <div class="cair-besar"><small>Perkiraan dana cair</small><b id="c-cair">Rp0</b><small id="c-pot"></small></div>
+    <div class="bar-pot" id="c-bar"></div>
+    <div class="leg" id="c-leg"></div>
+    <table class="tbl" id="c-tbl"></table>
+    <div class="hemat" id="c-hemat" hidden></div>
+  </div>
+  <div class="tip">Ingat: dana cair <b>belum</b> dikurangi modal barang. Untung kamu = dana cair − modal − kemasan. Cek per produk di menu <b>Cek Produk</b>.</div>
+</section>
+
+<!-- ===================== SURAT ===================== -->
+<section class="hal" id="hal-surat">
+  <div class="kartu noprint">
+    <h2>Surat Pernyataan Omzet (PMK 37/2025)</h2>
+    <p class="ket">Untuk pedagang <b>perorangan</b>. Kalau omzet setahun sampai Rp500 juta, surat ini membuat marketplace <b>tidak memungut PPh 0,5%</b>. Satu surat bisa dikirim ke semua marketplace.</p>
+    <label class="f" for="s-nama">Nama penandatangan (1)</label><input class="in" id="s-nama" autocomplete="name">
+    <label class="f" for="s-id">NPWP atau NIK penandatangan (2)</label><input class="in" id="s-id" inputmode="numeric" autocomplete="off">
+    <label class="f" for="s-alamat">Alamat penandatangan (3)</label><textarea class="in" id="s-alamat" rows="2" autocomplete="street-address"></textarea>
+    <label class="f">Saya menandatangani sebagai</label>
+    <div class="mp-tab" id="s-peran"><button type="button" data-v="wp" aria-pressed="true">Wajib Pajak sendiri</button><button type="button" data-v="kuasa" aria-pressed="false">Wakil/Kuasa</button></div>
+    <div id="s-kuasa" hidden>
+      <label class="f" for="s-wnama">Nama Wajib Pajak (4)</label><input class="in" id="s-wnama">
+      <label class="f" for="s-wid">NPWP/NIK Wajib Pajak (5)</label><input class="in" id="s-wid" inputmode="numeric">
+      <label class="f" for="s-walamat">Alamat Wajib Pajak (6)</label><textarea class="in" id="s-walamat" rows="2"></textarea>
+    </div>
+    <label class="f">Omzet usaha tahun pajak berjalan (7)</label>
+    <div class="mp-tab" id="s-omzet"><button type="button" data-v="sampai dengan" aria-pressed="true">Sampai dengan Rp500 juta</button><button type="button" data-v="melebihi" aria-pressed="false">Melebihi Rp500 juta</button></div>
+    <div class="g2">
+      <div><label class="f" for="s-kota">Kota (8)</label><input class="in" id="s-kota" autocomplete="address-level2"></div>
+      <div><label class="f" for="s-tgl">Tanggal (8)</label><input class="in" id="s-tgl" type="date"></div>
+    </div>
+    <p class="catatan">🔒 Data diri hanya ada di HP kamu dan tidak dikirim ke mana pun. NIK/NPWP tidak disimpan setelah halaman ditutup.</p>
+  </div>
+  <div class="kartu cetak"><div class="surat-wrap" id="surat"></div></div>
+  <div class="baris-btn noprint"><button class="btn navy" id="cetak">🖨️ Cetak / Simpan PDF</button></div>
+  <div class="kartu noprint" style="margin-top:12px">
+    <h2>Setelah surat jadi</h2>
+    <ol class="langkah">
+      <li>Cetak, tempel <b>meterai Rp10.000</b>, lalu tanda tangan di atas meterai. Bisa juga pakai e-meterai.</li>
+      <li>Foto atau pindai suratnya dengan jelas (PDF/JPG).</li>
+      <li>Unggah di Seller Center tiap marketplace. Contoh Shopee: <b>Keuangan → Data Penghasilan</b>. Lazada: tab <b>Surat Pernyataan</b>. Blibli: menu <b>Info Legal</b>. Untuk marketplace lain, cari menu pajak atau info legal di Seller Center.</li>
+      <li>Kirim ulang setiap <b>awal tahun pajak</b> (menjelang atau di awal Januari) selama omzet setahun masih sampai Rp500 juta.</li>
+      <li>Kalau di tengah tahun omzet melewati Rp500 juta, kirim surat baru pilihan <b>"melebihi"</b> paling lambat akhir bulan saat omzet terlewati.</li>
+    </ol>
+    <p class="catatan">Format mengikuti lampiran PMK 37/2025. Isi data sesuai kenyataan: surat ini memuat kesediaan menerima sanksi pajak bila datanya tidak benar. Bandingkan juga dengan format resmi yang diunduh dari Seller Center marketplace kamu. Ini bukan nasihat pajak; untuk kasus khusus tanyakan ke KPP atau konsultan pajak.</p>
+  </div>
+</section>
+
+<!-- ===================== PENGATURAN ===================== -->
+<section class="hal" id="hal-atur">
+  <div class="kartu">
+    <h2>Pengaturan potongan</h2>
+    <p class="ket">Angka awal diambil dari tarif yang diberitakan per <b>3 Desember 2026</b>. Tarif marketplace sering berubah, jadi cocokkan dengan rincian pesanan di Seller Center dan ubah di sini kalau beda.</p>
+    <div class="mp-tab" id="atur-mp"></div>
+    <div id="atur-isi"></div>
+    <div class="baris-btn"><button class="btn garis kecil" id="reset-atur">Kembalikan angka awal</button></div>
+  </div>
+  <div class="kartu">
+    <h3 style="margin-top:0">Dari mana angka awalnya?</h3>
+    <p class="catatan" style="margin-top:0">Shopee: biaya admin 2,5%–10% per kategori (fashion/FMCG 10%), biaya proses Rp1.250 per pesanan, +3% pre-order. TikTok Shop & Tokopedia: komisi platform 2,5%–12,2%, komisi dinamis 3%–8% (maks Rp60.000 per produk), pemrosesan Rp1.250, layanan logistik sekitar Rp540–Rp5.060 per pesanan. PPh 22 marketplace 0,5% sejak 1 Agustus 2026. Program tambahan (gratis ongkir, promo) tergantung program yang kamu ikuti: isi sendiri sesuai Seller Center.</p>
+  </div>
+</section>
+</main>
+<footer>Cek Harga Aman v1.0 · Sekolah UMKM Kreova · data tersimpan di perangkat ini</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KUNCI='kreova_cha_v1';
+var MP_AWAL={
+  shopee:{nama:'Shopee',admin:10,program:0,dinamis:0,cap:0,proses:1250,logistik:0,po:3,ket:'Biaya admin sesuai kategori produk (A fashion/FMCG 10%, B 9–9,5%, C 6,5–6,75%, D 5,25%, E 4,25%).'},
+  tiktok:{nama:'TikTok Shop / Tokopedia',admin:10,program:0,dinamis:0,cap:60000,proses:1250,logistik:1000,po:3,ket:'Komisi platform sesuai kategori (umumnya 2,5–12,2%). Komisi dinamis 3–8% tergantung kategori, maksimal Rp60.000 per produk. Layanan logistik Rp540–Rp5.060 per pesanan.'},
+  lain:{nama:'Lainnya',admin:5,program:0,dinamis:0,cap:0,proses:0,logistik:0,po:0,ket:'Untuk marketplace lain atau jualan lewat reseller/aplikasi lain. Isi sesuai potongan yang kamu tahu.'}
+};
+var AWAL={target:20,kemas:1500,retur:2,bulat:500,pph:false,mp:JSON.parse(JSON.stringify(MP_AWAL)),produk:[],cair:{mp:'shopee',omzet:10000000,pesan:300},surat:{nama:'',alamat:'',peran:'wp',wnama:'',walamat:'',omzet:'sampai dengan',kota:''}};
+var S;
+try{S=JSON.parse(localStorage.getItem(KUNCI)||'null');}catch(e){S=null;}
+if(!S||typeof S!=='object')S=JSON.parse(JSON.stringify(AWAL));
+['target','kemas','retur','bulat','pph','cair','surat'].forEach(function(k){if(S[k]==null)S[k]=JSON.parse(JSON.stringify(AWAL[k]));});
+if(!S.mp)S.mp=JSON.parse(JSON.stringify(MP_AWAL));
+Object.keys(MP_AWAL).forEach(function(k){if(!S.mp[k])S.mp[k]=JSON.parse(JSON.stringify(MP_AWAL[k]));});
+if(!Array.isArray(S.produk))S.produk=[];
+var SESI={sid:'',swid:''}; // NIK/NPWP tidak disimpan
+function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function rp(n){n=Math.round(n||0);return (n<0?'−Rp':'Rp')+Math.abs(n).toLocaleString('id-ID');}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on');},1800);}
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+// ---------- rumus ----------
+// potongan per 1 pesanan berisi 1 produk dengan harga h
+function potongan(h,mpKey,po){
+  var m=S.mp[mpKey]||S.mp.lain;
+  var din=h*m.dinamis/100; if(m.cap>0)din=Math.min(din,m.cap);
+  var r={
+    admin:h*m.admin/100,
+    program:h*m.program/100,
+    dinamis:din,
+    po:po?h*m.po/100:0,
+    pph:S.pph?0:h*0.005,
+    tetap:m.proses+m.logistik,
+    kemas:S.kemas,
+    retur:h*S.retur/100
+  };
+  r.total=r.admin+r.program+r.dinamis+r.po+r.pph+r.tetap+r.kemas+r.retur;
+  return r;
+}
+function hitung(p){
+  var h=num(p.harga),modal=num(p.modal);
+  var pot=potongan(h,p.mp,p.po);
+  var untung=h-modal-pot.total;
+  var margin=h>0?untung/h:0;
+  var t=S.target/100;
+  var status=untung<0?'r':(margin<t?'t':'u');
+  return {h:h,modal:modal,pot:pot,untung:untung,margin:margin,status:status,aman:hargaAman(modal,p.mp,p.po)};
+}
+function hargaAman(modal,mpKey,po){
+  var m=S.mp[mpKey]||S.mp.lain,t=S.target/100;
+  var pct=(m.admin+m.program+m.dinamis+(po?m.po:0)+S.retur)/100+(S.pph?0:0.005);
+  var tetap=m.proses+m.logistik+S.kemas;
+  var d=1-pct-t; if(d<=0.02)return null;
+  var h=(modal+tetap)/d;
+  if(m.cap>0&&h*m.dinamis/100>m.cap){ // komisi dinamis kena batas: jadi biaya tetap
+    pct-=m.dinamis/100;d=1-pct-t; if(d<=0.02)return null; h=(modal+tetap+m.cap)/d;
+  }
+  var b=num(S.bulat)||100; return Math.ceil(h/b)*b;
+}
+
+// ---------- tab ----------
+var tabs=document.querySelectorAll('nav.tab button');
+tabs.forEach(function(b){b.addEventListener('click',function(){
+  tabs.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+  document.querySelectorAll('section.hal').forEach(function(s){s.classList.toggle('aktif',s.id==='hal-'+b.dataset.hal);});
+  if(b.dataset.hal==='cair')gambarCair(); if(b.dataset.hal==='surat')gambarSurat(); if(b.dataset.hal==='atur')gambarAtur();
+  window.scrollTo({top:0,behavior:'smooth'});
+});});
+
+// ---------- produk ----------
+function opsiMp(sel){return Object.keys(S.mp).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(S.mp[k].nama)+'</option>';}).join('');}
+function kartuProduk(p){
+  return '<div class="produk" data-id="'+p.id+'">'
+   +'<div class="p-atas"><input class="in" data-k="nama" placeholder="Nama produk" value="'+esc(p.nama)+'" aria-label="Nama produk"><button class="hapus" data-hapus="1" aria-label="Hapus produk">×</button></div>'
+   +'<div class="g3" style="margin-top:8px">'
+   +'<div><label class="f">Modal / HPP</label><div class="rp"><input class="in" data-k="modal" type="number" inputmode="numeric" min="0" step="100" value="'+(p.modal===''?'':esc(p.modal))+'"></div></div>'
+   +'<div><label class="f">Harga jual</label><div class="rp"><input class="in" data-k="harga" type="number" inputmode="numeric" min="0" step="100" value="'+(p.harga===''?'':esc(p.harga))+'"></div></div>'
+   +'<div><label class="f">Jual di</label><select class="in" data-k="mp">'+opsiMp(p.mp)+'</select></div>'
+   +'</div>'
+   +'<label class="tog" style="padding:7px 10px;margin-top:8px"><input type="checkbox" data-k="po"'+(p.po?' checked':'')+'><span style="font-size:13px"><b>Pre-order</b> <small style="display:inline">(ada biaya tambahan)</small></span></label>'
+   +'<div class="hasil-w"></div></div>';
+}
+function isiHasil(el,p){
+  var w=el.querySelector('.hasil-w');
+  if(!num(p.harga)){w.innerHTML='';el.className='produk';return;}
+  var r=hitung(p),L={r:['RUGI','st-r'],t:['TIPIS','st-t'],u:['AMAN','st-u']}[r.status];
+  el.className='produk '+r.status;
+  var bg={r:'var(--merah2)',t:'var(--oranye2)',u:'var(--hijau2)'}[r.status];
+  var saran='';
+  if(r.aman==null)saran='<div class="saran" style="color:var(--merah)">Potongan + target terlalu besar. Turunkan target untung atau cek pengaturan potongan.</div>';
+  else if(r.status!=='u')saran='<div class="saran">👉 Harga aman untuk untung '+S.target+'%: <b>'+rp(r.aman)+'</b> <span style="color:var(--abu);font-weight:600">(naik '+rp(r.aman-r.h)+')</span></div>';
+  else saran='<div class="saran" style="color:var(--hijau)">Sudah aman. Harga minimal untuk untung '+S.target+'%: '+rp(r.aman)+'</div>';
+  var P=r.pot,baris=[['Biaya admin/komisi',P.admin],['Program tambahan',P.program],['Komisi dinamis',P.dinamis],['Biaya pre-order',P.po],['PPh 0,5%',P.pph],['Biaya proses + logistik',P.tetap],['Kemasan',P.kemas],['Cadangan retur',P.retur]].filter(function(x){return x[1]>0;});
+  w.innerHTML='<div class="hasil" style="background:'+bg+'">'
+   +'<span><span class="lbl '+L[1]+'">'+L[0]+'</span></span><span class="v">'+rp(r.untung)+' <small style="font-weight:600;color:var(--abu)">('+(r.margin*100).toFixed(1).replace('.',',')+'%)</small></span>'
+   +'<span class="k">Total potongan</span><span class="v">'+rp(P.total)+'</span>'
+   +saran
+   +'<details class="rinci"><summary>Lihat rincian potongan</summary><table>'+baris.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+rp(x[1])+'</td></tr>';}).join('')+'<tr><td><b>Modal</b></td><td><b>'+rp(r.modal)+'</b></td></tr></table></details>'
+   +'</div>';
+}
+function gambarRingkas(){
+  var n={r:0,t:0,u:0},ada=0;
+  S.produk.forEach(function(p){if(num(p.harga)){ada++;n[hitung(p).status]++;}});
+  $('ringkas').innerHTML=ada?'<div class="st-r"><b>'+n.r+'</b><small>RUGI</small></div><div class="st-t"><b>'+n.t+'</b><small>TIPIS</small></div><div class="st-u"><b>'+n.u+'</b><small>AMAN</small></div>':'';
+}
+function gambarDaftar(){
+  if(!S.produk.length)S.produk.push({id:uid(),nama:'',modal:'',harga:'',mp:'shopee',po:false});
+  $('daftar').innerHTML=S.produk.map(kartuProduk).join('');
+  document.querySelectorAll('#daftar .produk').forEach(function(el){isiHasil(el,cari(el.dataset.id));});
+  gambarRingkas();
+}
+function cari(id){for(var i=0;i<S.produk.length;i++)if(S.produk[i].id===id)return S.produk[i];return null;}
+$('daftar').addEventListener('input',function(e){
+  var el=e.target.closest('.produk'),k=e.target.dataset.k;if(!el||!k)return;
+  var p=cari(el.dataset.id);if(!p)return;
+  p[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  isiHasil(el,p);gambarRingkas();simpan();
+});
+$('daftar').addEventListener('change',function(e){if(e.target.dataset.k==='mp'||e.target.dataset.k==='po'){var el=e.target.closest('.produk');var p=cari(el.dataset.id);p[e.target.dataset.k]=e.target.type==='checkbox'?e.target.checked:e.target.value;isiHasil(el,p);gambarRingkas();simpan();}});
+$('daftar').addEventListener('click',function(e){
+  if(!e.target.dataset.hapus)return;var el=e.target.closest('.produk');var p=cari(el.dataset.id);
+  if(p&&(p.nama||p.harga)&&!confirm('Hapus "'+(p.nama||'produk ini')+'"?'))return;
+  S.produk=S.produk.filter(function(x){return x.id!==el.dataset.id;});simpan();gambarDaftar();
+});
+$('tambah').addEventListener('click',function(){S.produk.push({id:uid(),nama:'',modal:'',harga:'',mp:S.produk.length?S.produk[S.produk.length-1].mp:'shopee',po:false});simpan();gambarDaftar();var all=document.querySelectorAll('#daftar .produk');var last=all[all.length-1];last.scrollIntoView({behavior:'smooth',block:'center'});last.querySelector('input').focus();});
+$('contoh').addEventListener('click',function(){
+  var ada=S.produk.some(function(p){return p.nama||p.harga;});
+  if(ada&&!confirm('Contoh akan ditambahkan di bawah produk kamu. Lanjut?'))return;
+  S.produk=S.produk.filter(function(p){return p.nama||p.harga;});
+  [['Keripik pedas 100 g (contoh)',9000,15000,'shopee'],['Keripik pedas 250 g (contoh)',19000,32000,'shopee'],['Paket 3 keripik (contoh)',27000,49000,'tiktok']].forEach(function(c){S.produk.push({id:uid(),nama:c[0],modal:c[1],harga:c[2],mp:c[3],po:false});});
+  simpan();gambarDaftar();toast('Contoh ditambahkan (angka simulasi)');
+});
+$('unduh').addEventListener('click',function(){
+  var rows=[['Produk','Jual di','Modal','Harga jual','Total potongan','Untung bersih','Untung %','Status','Harga aman']];
+  S.produk.forEach(function(p){if(!num(p.harga))return;var r=hitung(p);rows.push([p.nama,(S.mp[p.mp]||{}).nama,r.modal,r.h,Math.round(r.pot.total),Math.round(r.untung),(r.margin*100).toFixed(1),{r:'RUGI',t:'TIPIS',u:'AMAN'}[r.status],r.aman==null?'':r.aman]);});
+  if(rows.length<2){toast('Isi minimal satu produk dulu');return;}
+  var csv='﻿'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(';');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='cek-harga-aman.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+});
+function ikatGlobal(id,k,isNum){var el=$(id);if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',function(){S[k]=el.type==='checkbox'?el.checked:(isNum?num(el.value):el.value);simpan();gambarDaftar();});}
+ikatGlobal('target','target',true);ikatGlobal('kemas','kemas',true);ikatGlobal('retur','retur',true);ikatGlobal('bulat','bulat',true);ikatGlobal('pph','pph');
+
+// ---------- simulasi cair ----------
+function tombolMp(wadah,aktif,fn){wadah.innerHTML=Object.keys(S.mp).map(function(k){return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===aktif)+'">'+esc(S.mp[k].nama)+'</button>';}).join('');wadah.onclick=function(e){var b=e.target.closest('button');if(b)fn(b.dataset.v);};}
+var WARNA={admin:'#D33A2C',program:'#F08A3E',dinamis:'#B5179E',po:'#7A5CFA',pph:'#14204F',tetap:'#5B6478'};
+function gambarCair(){
+  var C=S.cair;tombolMp($('cair-mp'),C.mp,function(v){C.mp=v;simpan();gambarCair();});
+  if(document.activeElement!==$('c-omzet'))$('c-omzet').value=C.omzet;
+  if(document.activeElement!==$('c-pesan'))$('c-pesan').value=C.pesan;
+  var om=num(C.omzet),ps=Math.max(1,Math.round(num(C.pesan))),m=S.mp[C.mp];
+  var rata=om/ps,din=rata*m.dinamis/100;if(m.cap>0)din=Math.min(din,m.cap);
+  var k={admin:om*m.admin/100,program:om*m.program/100,dinamis:din*ps,po:0,pph:S.pph?0:om*0.005,tetap:(m.proses+m.logistik)*ps};
+  var tot=0;Object.keys(k).forEach(function(x){tot+=k[x];});
+  var cair=om-tot;
+  $('c-cair').textContent=rp(cair);
+  $('c-pot').textContent=om?'terpotong '+rp(tot)+' ('+(tot/om*100).toFixed(1).replace('.',',')+'% dari omzet)':'';
+  var nm={admin:'Biaya admin/komisi',program:'Program tambahan',dinamis:'Komisi dinamis',po:'Pre-order',pph:'PPh 0,5%',tetap:'Biaya proses + logistik'};
+  var ks=Object.keys(k).filter(function(x){return k[x]>0;});
+  $('c-bar').innerHTML=om?ks.map(function(x){return '<i style="width:'+(k[x]/om*100)+'%;background:'+WARNA[x]+'"></i>';}).join(''):'';
+  $('c-leg').innerHTML=ks.map(function(x){return '<span><i style="background:'+WARNA[x]+'"></i>'+nm[x]+'</span>';}).join('')+(om?'<span><i style="background:#BFE7CF"></i>Dana cair</span>':'');
+  $('c-tbl').innerHTML='<tr><td>Omzet</td><td>'+rp(om)+'</td></tr>'+ks.map(function(x){return '<tr><td>− '+nm[x]+'</td><td style="color:var(--merah)">'+rp(-k[x])+'</td></tr>';}).join('')+'<tr class="tot"><td><b>Dana cair</b></td><td>'+rp(cair)+'</td></tr>';
+  var h=$('c-hemat');
+  if(!S.pph&&om>0){h.hidden=false;h.innerHTML='💡 Kalau omzet setahun kamu sampai Rp500 juta dan sudah kirim surat pernyataan, potongan PPh '+rp(om*0.005)+' bulan ini tidak dipungut. Buat suratnya di menu <b>Surat Pajak</b>.';}
+  else h.hidden=true;
+}
+$('c-omzet').addEventListener('input',function(){S.cair.omzet=num(this.value);simpan();gambarCair();});
+$('c-pesan').addEventListener('input',function(){S.cair.pesan=num(this.value);simpan();gambarCair();});
+
+// ---------- surat ----------
+var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function tglIndo(v){if(!v)return '...........';var a=v.split('-');return Number(a[2])+' '+BULAN[Number(a[1])-1]+' '+a[0];}
+function hariIni(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function isi(v){return v?esc(v):'<span style="color:#999">..............................</span>';}
+function gambarSurat(){
+  var s=S.surat,kuasa=s.peran==='kuasa';
+  ['nama','alamat','wnama','walamat','kota'].forEach(function(k){var el=$('s-'+k);if(document.activeElement!==el)el.value=s[k]||'';});
+  if(document.activeElement!==$('s-id'))$('s-id').value=SESI.sid;
+  if(document.activeElement!==$('s-wid'))$('s-wid').value=SESI.swid;
+  if(!s.tgl)s.tgl=hariIni(); if(document.activeElement!==$('s-tgl'))$('s-tgl').value=s.tgl;
+  $('s-kuasa').hidden=!kuasa;
+  [].forEach.call($('s-peran').children,function(b){b.setAttribute('aria-pressed',b.dataset.v===s.peran);});
+  [].forEach.call($('s-omzet').children,function(b){b.setAttribute('aria-pressed',b.dataset.v===s.omzet);});
+  var cek=function(on){return '<span class="kotak">'+(on?'✓':'')+'</span>';};
+  $('surat').innerHTML='<h4>SURAT PERNYATAAN</h4>'
+   +'<p style="margin:0 0 6px">Saya yang bertanda tangan di bawah ini:</p>'
+   +'<table><tr><td>Nama</td><td>:</td><td>'+isi(s.nama)+'</td></tr><tr><td>NPWP/NIK</td><td>:</td><td>'+isi(SESI.sid)+'</td></tr><tr><td>Alamat</td><td>:</td><td>'+isi(s.alamat)+'</td></tr></table>'
+   +'<p style="margin:0 0 2px">'+cek(!kuasa)+'Wajib Pajak</p><p style="margin:0 0 6px">'+cek(kuasa)+'Wakil/Kuasa dari Wajib Pajak:</p>'
+   +'<table style="margin-left:22px"><tr><td>Nama</td><td>:</td><td>'+(kuasa?isi(s.wnama):'-')+'</td></tr><tr><td>NPWP/NIK</td><td>:</td><td>'+(kuasa?isi(SESI.swid):'-')+'</td></tr><tr><td>Alamat</td><td>:</td><td>'+(kuasa?isi(s.walamat):'-')+'</td></tr></table>'
+   +'<p style="text-align:justify">Dengan ini menyatakan bahwa Wajib Pajak yang disebutkan di atas merupakan Wajib Pajak yang memiliki peredaran bruto atas penghasilan dari usaha <b>'+esc(s.omzet)+'</b> Rp500.000.000,00 (lima ratus juta rupiah).</p>'
+   +'<p style="text-align:justify">Saya bersedia menerima akibat hukum apabila ternyata di kemudian hari Surat Pernyataan ini terbukti tidak benar, termasuk penerapan sanksi sesuai ketentuan peraturan perundang-undangan di bidang perpajakan yang berlaku.</p>'
+   +'<p style="text-align:justify">Demikian Surat Pernyataan ini dibuat dengan sebenar-benarnya tanpa ada tekanan atau paksaan dari pihak manapun.</p>'
+   +'<div class="ttd">'+isi(s.kota)+', '+tglIndo(s.tgl)+'<div class="meterai">Meterai<br>Rp10.000</div><b><u>'+isi(s.nama)+'</u></b></div>';
+}
+['nama','alamat','wnama','walamat','kota','tgl'].forEach(function(k){$('s-'+k).addEventListener('input',function(){S.surat[k]=this.value;simpan();gambarSurat();});});
+$('s-id').addEventListener('input',function(){SESI.sid=this.value;gambarSurat();});
+$('s-wid').addEventListener('input',function(){SESI.swid=this.value;gambarSurat();});
+$('s-peran').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.surat.peran=b.dataset.v;simpan();gambarSurat();});
+$('s-omzet').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.surat.omzet=b.dataset.v;simpan();gambarSurat();});
+$('cetak').addEventListener('click',function(){
+  if(!S.surat.nama||!SESI.sid||!S.surat.alamat||!S.surat.kota){toast('Lengkapi nama, NPWP/NIK, alamat, dan kota dulu');return;}
+  window.print();
+});
+
+// ---------- pengaturan ----------
+var aturAktif='shopee';
+function gambarAtur(){
+  tombolMp($('atur-mp'),aturAktif,function(v){aturAktif=v;gambarAtur();});
+  var m=S.mp[aturAktif];
+  var f=function(k,l,u,step,hint){return '<div><label class="f" for="a-'+k+'">'+l+'</label><div class="'+(u==='%'?'pc':'rp')+'"><input class="in" id="a-'+k+'" data-k="'+k+'" type="number" inputmode="decimal" min="0" step="'+step+'" value="'+m[k]+'"></div>'+(hint?'<div class="catatan" style="margin-top:3px">'+hint+'</div>':'')+'</div>';};
+  $('atur-isi').innerHTML='<p class="ket">'+esc(m.ket)+'</p>'
+   +'<div class="g2">'+f('admin','Biaya admin / komisi platform','%','0.05')+f('program','Program tambahan (gratis ongkir, promo)','%','0.1','Isi kalau ikut program')+'</div>'
+   +'<div class="g2">'+f('dinamis','Komisi dinamis','%','0.5')+f('cap','Batas komisi dinamis per produk','Rp','1000','0 = tanpa batas')+'</div>'
+   +'<div class="g2">'+f('proses','Biaya proses per pesanan','Rp','50')+f('logistik','Layanan logistik per pesanan','Rp','50')+'</div>'
+   +'<div class="g2">'+f('po','Tambahan pre-order','%','0.5')+'<div></div></div>';
+  $('atur-isi').oninput=function(e){var k=e.target.dataset.k;if(!k)return;S.mp[aturAktif][k]=num(e.target.value);simpan();gambarDaftar();};
+}
+$('reset-atur').addEventListener('click',function(){if(!confirm('Kembalikan semua angka potongan ke angka awal?'))return;S.mp=JSON.parse(JSON.stringify(MP_AWAL));simpan();gambarAtur();gambarDaftar();toast('Angka awal dikembalikan');});
+
+gambarDaftar();
+window.__CHA={S:S,hitung:hitung,hargaAman:hargaAman,potongan:potongan};
+})();
+</script>
+</body>
+</html>
