@@ -13,6 +13,7 @@ var SEKOLAH = {
     episodeTerbaru: 'https://www.instagram.com/reel/DgWhNNTBT8T/' // link video episode terbaru
   },
   pengumuman: [
+    { tanggal: '3 Des 2026', judul: 'Semester baru: 5 kelas solusi', isi: 'Kotak Usulan putaran 3 dibuka dengan 5 kelas baru: pajak marketplace, usaha modal nol tanpa pinjol, jualan saat daya beli lesu, cari tambahan tanpa tertipu modus tugas, dan AI gratis jadi admin toko. Putaran 2 ditutup tanpa pemenang karena kurikulumnya diganti. Terima kasih untuk 17 murid yang sudah memilih: bata vote kalian tetap tersimpan, dan kalian bisa memilih lagi di putaran 3.' },
     { tanggal: '1 Des 2026', judul: 'Misi bata & Kas Sekolah', isi: 'Gedung Kelas 02 sekarang dibangun dari dua sumber: kiriman video Sekolah UMKM Kreova di Instagram dan bata misi murid (absen, kuis Kelas 01, vote, ajak teman). Ketuk angka bata di atas layar untuk lihat misimu. Kas Sekolah juga dibuka untuk patungan sukarela, sekolah tetap gratis.' },
     { tanggal: '30 Nov 2026', judul: 'Kelas 01 · Pelajaran 3 tayang', isi: 'Tambal lubang ketiga: pengeluaran kecil yang nggak dicatat (parkir, plastik, lakban, kuota, bensin). Tonton di Kelas 01 atau episode terbaru, lalu kerjakan PR: catat pengeluaran kecilmu 3 hari dan tulis totalnya di komentar.' },
     { tanggal: '29 Nov 2026', judul: 'Kelas 01 · Pelajaran 2 tayang', isi: 'Tambal lubang kedua: harga jual yang memasukkan semua biaya dan potongan aplikasi. Tonton di Kelas 01 atau episode terbaru, lalu kerjakan PR: tulis untung asli per pesananmu di komentar.' },
@@ -30,11 +31,11 @@ var SEKOLAH = {
   kelas: [
     { no:'01', judul:'Untung Bocor', status:'buka', masalah:'Jualan laku, tapi uangnya entah ke mana: uang usaha campur uang dapur, harga cuma dihitung dari bahan, dan pengeluaran kecil tidak pernah dicatat.', episode:'https://www.instagram.com/reel/DgMMINgz3hk/', episode2:'https://www.instagram.com/reel/DgT9DVrBiUG/', episode3:'https://www.instagram.com/reel/DgWhNNTBT8T/', pr:'Tulis di komentar video Kelas 01: satu pengeluaran usaha yang paling sering lupa kamu catat. Tantangan 7 hari: pisahkan uang usaha ke satu kantong khusus.',
       ringkas:['Lubang 1: uang usaha dan uang dapur satu dompet, jadi laba dan modal tidak kelihatan.','Lubang 2: harga hanya dari bahan. Kemasan, admin marketplace, ongkir, dan iklan ikut menggerus untung.','Bukan karena malas: otak kita suka mencampur kantong uang dan menghindari catatan saat sepi. Butuh sistem, bukan niat.','Tambalan pertama: pisahkan kantong. Satu untuk usaha, satu untuk pribadi.'] },
-    { no:'02', judul:'Seni Balas Chat', status:'segera', masalah:'Pembeli tanya harga lalu menghilang: balasan kaku, panik saat ditawar, follow-up yang terdengar menagih.', episode:'', pr:'' },
-    { no:'03', judul:'Harga Tanpa Banting', status:'segera', masalah:'Saat sepi, refleksnya banting harga. Laba habis, pembeli hanya datang saat diskon.', episode:'', pr:'' },
-    { no:'04', judul:'Bikin Pembeli Balik Lagi', status:'segera', masalah:'Pembeli hanya sekali beli. Tidak ada catatan pelanggan dan tawaran pembelian kedua.', episode:'', pr:'' },
-    { no:'05', judul:'Jualan Pakai Sistem', status:'segera', masalah:'Semua dikerjakan sendiri tanpa SOP, sampai kelelahan dan bisnis sulit tumbuh.', episode:'', pr:'' },
-    { no:'06', judul:'Mulai dari Nol', status:'segera', masalah:'Usulan Bu Indah dari Surabaya: bingung mau jualan apa dan bagaimana cara memulai usaha. Kelas ini untuk yang benar-benar mulai dari nol.', episode:'', pr:'' }
+    { no:'02', judul:'Stop Kena Potongan Pajak Marketplace', status:'segera', masalah:'Omzet masih di bawah Rp500 juta setahun, tapi penghasilan di marketplace ikut dipungut PPh 0,5% karena belum menyerahkan surat pernyataan omzet. Ditambah retur yang bikin boncos karena tidak masuk hitungan harga.', episode:'', pr:'' },
+    { no:'03', judul:'Mulai Usaha Modal Nol Tanpa Pinjol', status:'segera', masalah:'Usulan Bu Indah dari Surabaya: bingung mau jualan apa dan bagaimana memulai. Kelas ini membahas penghasilan harian dari rumah lewat sistem pre-order atau jasa, tanpa gali lubang tutup lubang pinjol.', episode:'', pr:'' },
+    { no:'04', judul:'Jualan Laris Saat Daya Beli Lesu', status:'segera', masalah:'Belanja orang sedang turun. Produk perlu diubah jadi paket hemat harian, dan pembeli diikat lewat WhatsApp supaya balik lagi.', episode:'', pr:'' },
+    { no:'05', judul:'Cari Tambahan Tanpa Tertipu Modus Tugas', status:'segera', masalah:'Banyak tawaran "kerja sampingan" berkedok misi, tugas like, atau kemitraan palsu. Kelas ini memberi checklist untuk membedakan peluang usaha nyata dan penipuan.', episode:'', pr:'' },
+    { no:'06', judul:'AI Gratis Jadi Admin Tokomu', status:'segera', masalah:'Semua dikerjakan sendiri: foto produk, caption promosi, sampai catatan keuangan. Alat AI gratis bisa membantu bagian-bagian ini supaya waktumu lebih longgar.', episode:'', pr:'' }
   ],
   koperasi: {
     buka: true,
@@ -43,7 +44,7 @@ var SEKOLAH = {
     // urutan = urutan tampil. harga 0 = gratis. nanti = harga mulai 1 Jan 2027
     rak: [
       { nama:'Seller Tools', jenis:'Alat praktik · pendamping Kelas 01', harga:0, isi:'Hitung laba per pesanan, batas aman iklan, stok, dan catatan keuangan. Jalan di HP tanpa install.', link:'https://lynk.id/heykreova/o8p1re9gk1n3', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795681210975_9279730.webp' },
-      { nama:'Paket Chat Jualan (Jilid 1 + 2)', jenis:'Buku paket · pendamping Kelas 02', harga:29000, nanti:39000, isi:'Membaca pembeli + 30 script balasan chat. Lebih hemat Rp9.000.', link:'https://lynk.id/heykreova/z6pz2krloq7m', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795680987349_7065181.webp' },
+      { nama:'Paket Chat Jualan (Jilid 1 + 2)', jenis:'Buku paket · Mapel Chat Jualan (cocok untuk kelas Daya Beli Lesu)', harga:29000, nanti:39000, isi:'Membaca pembeli + 30 script balasan chat. Lebih hemat Rp9.000.', link:'https://lynk.id/heykreova/z6pz2krloq7m', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795680987349_7065181.webp' },
       { nama:'Jilid 1 · Membaca Pembeli', jenis:'Buku paket · Mapel Chat Jualan', harga:19000, nanti:25000, isi:'5 keraguan pembeli dan arti 10 kalimat chat yang paling sering masuk.', link:'https://lynk.id/heykreova/zvn65nr514ke', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795679922400_1419918.webp' },
       { nama:'Jilid 2 · Script Balasan', jenis:'Buku paket · Mapel Chat Jualan', harga:19000, nanti:25000, isi:'30 balasan chat siap salin untuk 6 situasi, lengkap dengan alasannya.', link:'https://lynk.id/heykreova/v98wdkdm2ml7', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795679867525_6823774.webp' },
       { nama:'Bisnis Fashion Online', jenis:'Buku paket · Edisi Reseller', harga:39000, nanti:49000, isi:'10 bab dari pilih produk, hitung HPP, sampai rencana aksi 30 hari.', link:'https://lynk.id/heykreova/dxon45kk6qdp', cover:'https://cdn.lynkid.my.id/products/26-11-2026/1795680146870_2265031.webp' }
@@ -55,9 +56,18 @@ var SEKOLAH = {
 /* HARUS sama dengan server (src/worker.js) */
 var FRASA = ['Halo, semua!','Salam kenal!','Jualan apa, kak?','Semangat jualan!','Ayo ke Kotak Usulan!','Mantap!','Terima kasih!','Sampai ketemu di kelas!','Hadir, Bu Naya!'];
 var KATEGORI = ['Fashion','Makanan & Minuman','Kecantikan','Kerajinan','Rumah Tangga','Jasa','Produk Digital','Lainnya'];
-/* Putaran 2: pilihan ke-n = Kelas 0(n+1). HARUS sama jumlahnya dengan JUMLAH_PILIHAN di server. */
-var PILIHAN = ['Chat di-ghosting','Perang harga','Pembeli nggak balik','Capek ngurus sendiri','Mulai dari nol'];
-var PUTARAN = 2;
+/* Putaran 3 (semester baru, mulai 3 Des 2026): pilihan ke-n = kavling Kelas 0(n+1).
+   Saat putaran ditutup, kelas pemenang dibuka sebagai Kelas 02 (pindahkan entrinya ke no '02').
+   HARUS sama jumlahnya dengan JUMLAH_PILIHAN di server, dan sama dengan PILIHAN di admin.html. */
+var PILIHAN = ['Stop Kena Potongan Pajak Marketplace','Mulai Usaha Modal Nol Tanpa Pinjol','Jualan Laris Saat Daya Beli Lesu','Cari Tambahan Tanpa Tertipu Modus Tugas','AI Gratis Jadi Admin Tokomu'];
+var PILIHAN_DESK = [
+  'Cara urus surat pernyataan omzet supaya tidak dipungut PPh 0,5% di marketplace, plus rumus harga anti-boncos retur.',
+  'Bangun penghasilan harian dari rumah pakai sistem pre-order atau jasa, tanpa gali lubang tutup lubang pinjol.',
+  'Ubah produk jadi paket hemat harian dan ikat pembeli lewat WhatsApp saat belanja orang turun.',
+  'Checklist membedakan peluang usaha nyata dan penipuan berkedok misi, tugas, atau kemitraan palsu.',
+  'Pakai alat AI gratis untuk foto produk, caption promosi, dan catatan keuangan harian.'
+];
+var PUTARAN = 3;
 var SAPAAN = ['Halo, murid-murid UMKM!','Kelas 01 Untung Bocor sudah dibuka!','Koperasi sudah buka. Seller Tools gratis untuk murid!','Lapak di Pasar Sekolah sekarang punya link sendiri!','Ajak 3 teman daftar, lahan lapakmu terbuka.','Sudah absen hari ini?','Kurikulumnya kalian yang susun.','Mampir ke Kotak Usulan, ya!','Cari namamu di Dinding Angkatan!','Sampai ketemu di kelas!'];
 var KEPALA_NAYA = '<img src="/naya-kepala.svg" alt="">';
 
@@ -410,11 +420,11 @@ var PANEL = {
       + tombolLink(SEKOLAH.link.episodeTerbaru, 'Tonton episode terbaru', 'utama');
   },
   usulan:function () {
-    var h = '<p class="p-label">KOTAK USULAN · PUTARAN ' + PUTARAN + '</p><h2 class="p-judul" id="p-judul">Kelas berikutnya apa?</h2><p class="p-teks">Putaran 1 dimenangkan <b>Untung bocor</b>, jadi Kelas 01 sudah dibuka. Sekarang pilih masalah yang paling bikin kamu pusing. Pilihan terbanyak jadi kelas berikutnya. Kamu boleh ganti pilihan selama putaran berjalan.</p>';
-    h += PILIHAN.map(function (p, i) { return '<button class="opsi" data-pilih="' + (i + 1) + '" aria-pressed="' + (STATUS.vote === i + 1) + '"><span class="no">' + (i + 1) + '</span>' + p + '</button>'; }).join('');
+    var h = '<p class="p-label">KOTAK USULAN · PUTARAN ' + PUTARAN + '</p><h2 class="p-judul" id="p-judul">Kelas berikutnya apa?</h2><p class="p-teks">Semester baru! Kelas 01 <b>Untung Bocor</b> sudah dibuka. Sekarang pilihannya 5 kelas solusi untuk masalah ekonomi yang lagi dirasakan banyak orang. Pilihan terbanyak dibuka sebagai Kelas 02. Kamu boleh ganti pilihan selama putaran berjalan.</p>';
+    h += PILIHAN.map(function (p, i) { return '<button class="opsi" data-pilih="' + (i + 1) + '" aria-pressed="' + (STATUS.vote === i + 1) + '"><span class="no">' + (i + 1) + '</span><span class="opsi-teks"><b>' + esc(p) + '</b>' + (PILIHAN_DESK[i] ? '<small>' + esc(PILIHAN_DESK[i]) + '</small>' : '') + '</span></button>'; }).join('');
     if (STATUS.voteHasil) {
       var total = STATUS.voteHasil.reduce(function (a, b) { return a + b; }, 0), maks = Math.max.apply(null, STATUS.voteHasil.concat([1]));
-      h += '<p class="p-label" style="margin-top:14px">HASIL SEMENTARA · ' + angka(total) + ' SUARA</p><div class="hasil">' + STATUS.voteHasil.map(function (v, i) { return '<div class="baris"><span style="width:20px">' + (i + 1) + '</span><span class="bar"><i style="width:' + Math.round(v / maks * 100) + '%"></i></span><span class="n">' + angka(v) + '</span></div>'; }).join('') + '</div>';
+      h += '<p class="p-label" style="margin-top:14px">HASIL SEMENTARA · ' + angka(total) + ' SUARA</p><div class="hasil">' + STATUS.voteHasil.map(function (v, i) { return '<div class="baris baris-vote"><span class="no-kecil">' + (i + 1) + '</span><span class="isi-vote"><small>' + esc(PILIHAN[i] || '') + '</small><span class="bar"><i style="width:' + Math.round(v / maks * 100) + '%"></i></span></span><span class="n">' + angka(v) + '</span></div>'; }).join('') + '</div>';
       h += '<p class="catatan">Satu perangkat satu suara per putaran. Suara dari komentar video juga ikut dihitung saat pengumuman.</p>';
     } else h += '<p class="catatan">Hasil suara tampil saat sekolah sudah online di servernya.</p>';
     return h;
